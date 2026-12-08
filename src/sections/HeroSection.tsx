@@ -66,20 +66,21 @@ export const HeroSection: React.FC = () => {
             className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/80 px-4 py-1.5 shadow-sm backdrop-blur-md"
           >
             <Sparkles className="h-3.5 w-3.5 text-blue-600" />
-            <span className="text-[11px] font-bold tracking-[0.16em] text-slate-700 uppercase">
+            <span className="eyebrow-badge text-slate-700">
               TECHNOLOGY THAT FITS YOUR LIFE.
             </span>
           </motion.div>
 
           {/* 2. Staggered futuristic gradient headline */}
-          <h1 className="mt-6 font-display text-4xl font-bold leading-[1.08] tracking-tight text-slate-900 sm:text-5xl lg:text-[3.75rem]">
+          <h1 className="mt-6 font-display text-slate-900">
             <motion.span
               initial={{ opacity: 0, y: 22 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.12, ease: 'easeOut' }}
               className="block"
             >
-              Technology Designed
+              Technology{' '}
+              <span className="text-gradient-amrix">Designed Around</span>
             </motion.span>
             <motion.span
               initial={{ opacity: 0, y: 22 }}
@@ -87,7 +88,7 @@ export const HeroSection: React.FC = () => {
               transition={{ duration: 0.55, delay: 0.24, ease: 'easeOut' }}
               className="block"
             >
-              <span className="text-gradient-amrix">Around Your Life.</span>
+              Your Life.
             </motion.span>
           </h1>
 
@@ -96,7 +97,7 @@ export const HeroSection: React.FC = () => {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.36, ease: 'easeOut' }}
-            className="mt-6 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg"
+            className="section-intro mt-6 text-base leading-relaxed sm:text-lg"
           >
             We create intelligent software, innovative applications and connected
             experiences that make everyday life smarter, simpler and more
@@ -112,7 +113,7 @@ export const HeroSection: React.FC = () => {
           >
             <a
               href="#divisions"
-              className="inline-flex items-center gap-2.5 rounded-full bg-gradient-amrix px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition-all hover:scale-[1.02] hover:shadow-xl hover:shadow-blue-600/30 active:scale-[0.98]"
+              className="inline-flex items-center gap-2.5 rounded-full bg-gradient-amrix px-7 py-3.5 text-[15px] font-semibold text-white shadow-lg shadow-blue-600/25 transition-all hover:scale-[1.02] hover:shadow-xl hover:shadow-blue-600/30 active:scale-[0.98]"
             >
               Explore Solutions
               <ArrowRight className="h-4 w-4" />
@@ -120,7 +121,7 @@ export const HeroSection: React.FC = () => {
 
             <a
               href="#products"
-              className="liquid-glass inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-slate-800 transition-all hover:border-blue-300 hover:text-blue-700"
+              className="liquid-glass inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-[15px] font-semibold text-slate-800 transition-all hover:border-blue-300 hover:text-blue-700"
             >
               <Layers className="h-4 w-4 text-blue-600" />
               Our Products
@@ -175,7 +176,7 @@ export const HeroSection: React.FC = () => {
         aria-label="Scroll to Company Introduction"
         className="relative z-[2] lg:absolute lg:bottom-6 lg:left-1/2 lg:-translate-x-1/2 mt-6 lg:mt-0 inline-flex flex-col items-center gap-1.5 text-xs font-medium text-slate-500 transition-colors hover:text-blue-600 mx-auto"
       >
-        <span className="tracking-widest uppercase text-[10px]">Scroll</span>
+        <span className="eyebrow-badge">Scroll</span>
         <span className="flex h-8 w-5 items-start justify-center rounded-full border border-slate-300/90 bg-white/60 p-1">
           <motion.span
             animate={{ y: [0, 10, 0] }}

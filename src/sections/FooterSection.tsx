@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, Globe, Share2 } from 'lucide-react';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { BrandMark } from '../components/BrandMark';
 import { DIVISIONS, type DivisionId } from '../data/homepage';
 
@@ -37,17 +37,15 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12">
-          {/* Part 1 — Brand Identity */}
+          {/* Brand Block */}
           <div className="lg:col-span-4">
             <BrandMark showTagline />
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-slate-600">
-              AMRIX Tech develops custom software, commercial software products,
-              intelligent applications, automation systems, smart home solutions,
-              and AI-powered experiences for everyday life.
+              Software, automation, smart home and AI, designed around people.
             </p>
           </div>
 
-          {/* Part 2 — Company Navigation */}
+          {/* Company Navigation */}
           <div className="lg:col-span-2">
             <h3 className="font-display text-sm font-bold tracking-wide text-slate-900 uppercase">
               Company
@@ -85,10 +83,10 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
             </ul>
           </div>
 
-          {/* Part 3 — Five Divisions */}
+          {/* Five Divisions */}
           <div className="lg:col-span-3">
             <h3 className="font-display text-sm font-bold tracking-wide text-slate-900 uppercase">
-              Five Divisions
+              Divisions
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-slate-600">
               {DIVISIONS.map((div) => (
@@ -105,10 +103,10 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
             </ul>
           </div>
 
-          {/* Part 4 — Customer Resources */}
+          {/* Customers */}
           <div className="lg:col-span-3">
             <h3 className="font-display text-sm font-bold tracking-wide text-slate-900 uppercase">
-              Customer Resources
+              Customers
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-slate-600">
               {[
@@ -132,35 +130,15 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
           </div>
         </div>
 
-        {/* Part 5 — Social, Contact & Newsletter */}
+        {/* Newsletter */}
         <div className="liquid-glass-subtle mt-14 grid grid-cols-1 items-center gap-8 rounded-[1.75rem] p-6 sm:p-8 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <h3 className="font-display text-lg font-bold text-slate-900">
-              Stay Connected With AMRIX Tech
+              AMRIX Tech
             </h3>
             <p className="mt-1.5 text-sm text-slate-600">
-              Subscribe for product announcements and insights, or reach our
-              team through the project inquiry channel.
+              Technology That Fits Your Life.
             </p>
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={onContactUs}
-                className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-white px-4 py-1.5 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-50"
-              >
-                <Globe className="h-3.5 w-3.5" />
-                Official Contact Channel
-              </button>
-              <a
-                href="#social"
-                onClick={(e) => e.preventDefault()}
-                aria-label="Official AMRIX Tech social channels"
-                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-blue-300 hover:text-blue-700"
-              >
-                <Share2 className="h-3.5 w-3.5" />
-                Social Channels
-              </a>
-            </div>
           </div>
 
           <div className="lg:col-span-7">
@@ -170,7 +148,7 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
                 className="flex flex-col gap-3 sm:flex-row sm:items-center"
               >
                 <label htmlFor="newsletter-email" className="sr-only">
-                  Email address for newsletter
+                  Email address
                 </label>
                 <input
                   id="newsletter-email"
@@ -178,12 +156,12 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email for updates"
+                  placeholder="Email address"
                   className="flex-1 rounded-full border border-slate-200/90 bg-white/95 px-5 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
                 />
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-amrix px-6 py-3 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition-all hover:scale-[1.02]"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-amrix px-6 py-3 text-[15px] font-semibold text-white shadow-md shadow-blue-600/20 transition-all hover:scale-[1.02]"
                 >
                   Subscribe
                   <ArrowRight className="h-4 w-4" />
@@ -192,18 +170,14 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
             ) : (
               <div className="flex items-center gap-2.5 rounded-2xl bg-blue-50/90 px-5 py-3.5 text-sm font-medium text-blue-800">
                 <CheckCircle2 className="h-5 w-5 text-blue-600" />
-                <span>
-                  Subscription request captured. Ready to connect to the AMRIX
-                  Tech newsletter endpoint.
-                </span>
+                <span>Subscribed.</span>
               </div>
             )}
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-slate-200/70 pt-8 text-xs text-slate-500 sm:flex-row">
-          <p>AMRIX Tech — Technology That Fits Your Life.</p>
-          <p>Public Company Website</p>
+        <div className="mt-10 border-t border-slate-200/70 pt-8 text-center text-xs text-slate-500 sm:text-left">
+          <p>© AMRIX Tech. Official social links and contact details will be added here.</p>
         </div>
       </div>
     </footer>

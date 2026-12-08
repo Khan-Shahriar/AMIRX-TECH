@@ -1,7 +1,6 @@
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { Header } from './components/Header';
-import { GlobalScrollArtwork } from './components/GlobalScrollArtwork';
 import { ProjectInquiryModal } from './components/ProjectInquiryModal';
 import { type DivisionId } from './data/homepage';
 import { HeroSection } from './sections/HeroSection';
@@ -16,9 +15,16 @@ import { InsightsSection } from './sections/InsightsSection';
 import { FinalCtaSection } from './sections/FinalCtaSection';
 import { FooterSection } from './sections/FooterSection';
 
+// three.js is loaded on demand so the initial page bundle stays small.
+const GlobalScrollArtwork = lazy(() =>
+  import('./components/GlobalScrollArtwork').then((m) => ({
+    default: m.GlobalScrollArtwork,
+  }))
+);
+
 export function App() {
   const [selectedDivisionId, setSelectedDivisionId] =
-    useState<DivisionId>('web-mobile');
+    useState<DivisionId | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<'project' | 'contact'>('project');
   const pinnedSectionRef = useRef<HTMLElement | null>(null);
@@ -43,7 +49,9 @@ export function App() {
 
         <main>
           {/* Single continuous global artwork across Hero and pinned Company Introduction */}
-          <GlobalScrollArtwork pinnedSectionRef={pinnedSectionRef} />
+          <Suspense fallback={null}>
+            <GlobalScrollArtwork pinnedSectionRef={pinnedSectionRef} />
+          </Suspense>
 
           {/* 1. Hero Section */}
           <HeroSection />

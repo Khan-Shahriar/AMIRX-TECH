@@ -1,54 +1,128 @@
-import React, { forwardRef, useEffect, useRef, useState } from 'react';
-import { Cpu, Globe, Home, Laptop, Sparkles, Workflow } from 'lucide-react';
-import { DIVISIONS } from '../data/homepage';
+import { forwardRef, useEffect, useRef, useState } from 'react';
 
-const STAGE_ICONS = [Globe, Laptop, Workflow, Home, Cpu];
-const SCENE_LABELS = ['01', '02', '03', '04'];
+interface StoryLine {
+  text: string;
+  accent?: boolean;
+}
+
+interface StoryScene {
+  id: string;
+  marker: string;
+  label: string;
+  accentClass: string;
+  lines: StoryLine[];
+  body?: string;
+  closing?: boolean;
+}
+
+const STORY_SCENES: StoryScene[] = [
+  {
+    id: 'vision',
+    marker: '01',
+    label: 'Our vision',
+    accentClass: 'text-blue-600',
+    lines: [
+      { text: 'Technology should make' },
+      { text: 'life better,' },
+      { text: 'not more complicated.', accent: true },
+    ],
+    body: 'We build software that is useful, accessible and meaningful to the people who use it every day.',
+  },
+  {
+    id: 'create',
+    marker: '02',
+    label: 'What we create',
+    accentClass: 'text-cyan-600',
+    lines: [
+      { text: 'Five divisions,' },
+      { text: 'one connected ecosystem.', accent: true },
+    ],
+    body: 'Web & mobile, personal software, automation, smart home and AI. Each stands alone and works better together.',
+  },
+  {
+    id: 'approach',
+    marker: '03',
+    label: 'Our approach',
+    accentClass: 'text-violet-600',
+    lines: [
+      { text: 'From an idea to a' },
+      { text: 'practical product.', accent: true },
+    ],
+    body: 'We turn ideas into software products and customized solutions shaped around how you actually live and work.',
+  },
+  {
+    id: 'purpose',
+    marker: '04',
+    label: 'Our purpose',
+    accentClass: 'text-blue-700',
+    lines: [
+      { text: 'Technology that' },
+      { text: 'fits your life.', accent: true },
+    ],
+    closing: true,
+  },
+];
 
 function clamp(val: number, min: number, max: number): number {
   return Math.min(Math.max(val, min), max);
 }
 
-/**
- * Computes opacity and vertical translation for each of the 4 scenes
- * across scroll progress p in [0, 1].
- */
-function getSceneStyle(p: number, index: number): React.CSSProperties {
-  const count = 4;
-  const slice = 1 / count; // 0.25
-  const center = (index + 0.5) * slice;
-  const half = slice * 0.5;
-  const dist = p - center;
-  const absDist = Math.abs(dist);
+function easeOutCubic(t: number): number {
+  const c = clamp(t, 0, 1);
+  return 1 - Math.pow(1 - c, 3);
+}
 
-  // First scene stays visible at p=0; last scene stays visible at p=1
-  let opacity = 0;
-  if (index === 0 && p <= center) {
-    opacity = 1;
-  } else if (index === count - 1 && p >= center) {
-    opacity = 1;
-  } else {
-    opacity = clamp(1 - Math.max(0, absDist - half * 0.35) / (half * 0.65), 0, 1);
+function easeInCubic(t: number): number {
+  const c = clamp(t, 0, 1);
+  return c * c * c;
+}
+
+interface PhaseOutput {
+  opacity: number;
+  y: number; // -1 (exited up) .. 0 (held) .. +1 (waiting below)
+}
+
+/**
+ * Evaluates enter (0..0.25), hold (0.25..0.75), exit (0.75..1) with
+ * optional stagger offsets and first/last scene boundary rules.
+ */
+function computePhase(
+  localT: number,
+  isFirst: boolean,
+  isLast: boolean,
+  enterOffset = 0,
+  exitOffset = 0
+): PhaseOutput {
+  const enterStart = enterOffset;
+  const enterEnd = 0.25 + enterOffset;
+  const exitStart = 0.75 + exitOffset;
+  const exitEnd = Math.min(1, 0.96 + exitOffset);
+
+  if (!isFirst && localT < enterEnd) {
+    if (localT <= enterStart) return { opacity: 0, y: 1 };
+    const raw = (localT - enterStart) / Math.max(0.001, enterEnd - enterStart);
+    const eased = easeOutCubic(raw);
+    return { opacity: eased, y: 1 - eased };
   }
 
-  const translateY =
-    index === 0 && p <= center
-      ? 0
-      : index === count - 1 && p >= center
-      ? 0
-      : clamp(dist / half, -1, 1) * -28;
+  if (!isLast && localT > exitStart) {
+    if (localT >= exitEnd) return { opacity: 0, y: -1 };
+    const raw = (localT - exitStart) / Math.max(0.001, exitEnd - exitStart);
+    const eased = easeInCubic(raw);
+    return { opacity: 1 - eased, y: -eased };
+  }
 
-  return {
-    opacity,
-    transform: `translate3d(0, ${translateY.toFixed(1)}px, 0)`,
-    pointerEvents: opacity > 0.5 ? 'auto' : 'none',
-    transition: 'opacity 0.22s ease-out, transform 0.25s ease-out',
-  };
+  return { opacity: 1, y: 0 };
 }
 
 export const CompanyIntroSection = forwardRef<HTMLElement>((_, forwardedRef) => {
-  const localRef = useRef<HTMLElement | null>(null);
-  const [progress, setProgress] = useState(0);
+  const wrapperRef = useRef<HTMLElement | null>(null);
+  const labelRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const lineRefs = useRef<Record<string, HTMLSpanElement | null>>({});
+  const bodyRefs = useRef<(HTMLParagraphElement | null)[]>([]);
+  const sceneRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  const [activeIndex, setActiveIndex] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== 'undefined'
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -56,7 +130,7 @@ export const CompanyIntroSection = forwardRef<HTMLElement>((_, forwardedRef) => 
   );
 
   const setRefs = (node: HTMLElement | null) => {
-    localRef.current = node;
+    wrapperRef.current = node;
     if (typeof forwardedRef === 'function') {
       forwardedRef(node);
     } else if (forwardedRef) {
@@ -76,14 +150,79 @@ export const CompanyIntroSection = forwardRef<HTMLElement>((_, forwardedRef) => 
     if (reducedMotion) return;
 
     let rafId = 0;
+    const count = STORY_SCENES.length;
+    let lastActive = -1;
+
     const update = () => {
       rafId = 0;
-      const el = localRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const scrollable = Math.max(1, rect.height - window.innerHeight);
-      const p = clamp(-rect.top / scrollable, 0, 1);
-      setProgress(p);
+      const wrapper = wrapperRef.current;
+      if (!wrapper) return;
+
+      const scrollable = Math.max(1, wrapper.offsetHeight - window.innerHeight);
+      const p = clamp(-wrapper.getBoundingClientRect().top / scrollable, 0, 1);
+      const scaled = p * count;
+      const currentIdx = Math.min(count - 1, Math.floor(scaled));
+
+      if (currentIdx !== lastActive) {
+        lastActive = currentIdx;
+        setActiveIndex(currentIdx);
+      }
+
+      const travel = window.innerWidth < 900 ? 40 : 60;
+
+      for (let i = 0; i < count; i++) {
+        const scene = STORY_SCENES[i];
+        const isFirst = i === 0;
+        const isLast = i === count - 1;
+        const localT = scaled - i;
+
+        // Label (enters first, exits slightly earlier)
+        const labelPhase = computePhase(localT, isFirst, isLast, 0, -0.04);
+        const labelEl = labelRefs.current[i];
+        if (labelEl) {
+          labelEl.style.opacity = labelPhase.opacity.toFixed(3);
+          labelEl.style.transform = `translate3d(0, ${(
+            labelPhase.y * travel
+          ).toFixed(1)}px, 0)`;
+        }
+
+        // Headline lines (staggered ~80ms later, sliding ±110% inside overflow-hidden masks)
+        scene.lines.forEach((_, lineIdx) => {
+          const lineEl = lineRefs.current[`${i}-${lineIdx}`];
+          if (!lineEl) return;
+          const linePhase = computePhase(
+            localT,
+            isFirst,
+            isLast,
+            0.03 + lineIdx * 0.025,
+            -0.01 + lineIdx * 0.015
+          );
+          lineEl.style.opacity = linePhase.opacity.toFixed(3);
+          lineEl.style.transform = `translate3d(0, ${(
+            linePhase.y * 110
+          ).toFixed(1)}%, 0)`;
+        });
+
+        // Paragraph (staggered ~160ms later)
+        const bodyEl = bodyRefs.current[i];
+        if (bodyEl) {
+          const bodyPhase = computePhase(localT, isFirst, isLast, 0.08, 0.02);
+          bodyEl.style.opacity = bodyPhase.opacity.toFixed(3);
+          bodyEl.style.transform = `translate3d(0, ${(
+            bodyPhase.y * travel
+          ).toFixed(1)}px, 0)`;
+        }
+
+        // Pointer-events toggle for active scene
+        const sceneEl = sceneRefs.current[i];
+        if (sceneEl) {
+          const isVisible =
+            (isFirst && localT <= 0.96) ||
+            (isLast && localT >= 0) ||
+            (localT >= 0 && localT <= 1);
+          sceneEl.style.pointerEvents = isVisible ? 'auto' : 'none';
+        }
+      }
     };
 
     const onScroll = () => {
@@ -103,156 +242,7 @@ export const CompanyIntroSection = forwardRef<HTMLElement>((_, forwardedRef) => 
     };
   }, [reducedMotion]);
 
-  const activeSceneIndex = Math.min(3, Math.floor(progress * 4));
-
-  const renderScenes = (isReduced: boolean) => (
-    <>
-      {/* Stage 1 — Our Vision */}
-      <div
-        style={isReduced ? undefined : getSceneStyle(progress, 0)}
-        className={
-          isReduced
-            ? 'py-8'
-            : 'absolute inset-0 flex items-center justify-center px-4 sm:px-6 lg:px-8'
-        }
-      >
-        <div className="liquid-glass w-full max-w-5xl rounded-[2rem] p-8 sm:p-12 lg:p-14">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-4">
-              <span className="text-xs font-bold tracking-[0.18em] text-blue-600 uppercase">
-                Stage 01 — Our Vision
-              </span>
-              <div className="mt-4 h-1 w-16 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500" />
-            </div>
-            <div className="lg:col-span-8">
-              <h2 className="font-display text-3xl font-bold leading-tight text-slate-900 sm:text-4xl">
-                Technology Should Make Life Better,{' '}
-                <span className="text-gradient-amrix">Not More Complicated.</span>
-              </h2>
-              <p className="mt-5 text-base leading-relaxed text-slate-600 sm:text-lg">
-                Great technology feels natural from the first moment. At AMRIX
-                Tech, our vision is to make advanced software, automation, and
-                intelligence accessible, useful, and genuinely meaningful in
-                everyday life—removing friction instead of adding noise.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Stage 2 — What We Create */}
-      <div
-        style={isReduced ? undefined : getSceneStyle(progress, 1)}
-        className={
-          isReduced
-            ? 'py-8'
-            : 'absolute inset-0 flex items-center justify-center px-4 sm:px-6 lg:px-8'
-        }
-      >
-        <div className="w-full max-w-6xl">
-          <div className="mb-8 max-w-2xl">
-            <span className="text-xs font-bold tracking-[0.18em] text-cyan-600 uppercase">
-              Stage 02 — What We Create
-            </span>
-            <h2 className="mt-3 font-display text-3xl font-bold text-slate-900 sm:text-4xl">
-              Five Connected Solution Areas Under One Master Brand
-            </h2>
-            <p className="mt-3 text-base leading-relaxed text-slate-600">
-              From personal productivity tools to intelligent living spaces, our
-              five divisions work together to deliver cohesive digital
-              experiences for individuals worldwide.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
-            {DIVISIONS.map((div, idx) => {
-              const Icon = STAGE_ICONS[idx % STAGE_ICONS.length];
-              return (
-                <div
-                  key={div.id}
-                  className="liquid-glass-subtle rounded-2xl p-4 sm:p-5"
-                >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white shadow-sm border border-blue-100 text-blue-600">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <h3 className="mt-3.5 font-display text-sm sm:text-base font-bold text-slate-900">
-                    {div.name}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                    {div.tagline}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Stage 3 — Our Approach */}
-      <div
-        style={isReduced ? undefined : getSceneStyle(progress, 2)}
-        className={
-          isReduced
-            ? 'py-8'
-            : 'absolute inset-0 flex items-center justify-center px-4 sm:px-6 lg:px-8'
-        }
-      >
-        <div className="liquid-glass w-full max-w-5xl rounded-[2rem] p-8 sm:p-12">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-5">
-              <span className="text-xs font-bold tracking-[0.18em] text-violet-600 uppercase">
-                Stage 03 — Our Approach
-              </span>
-              <h2 className="mt-3 font-display text-3xl font-bold text-slate-900 sm:text-4xl">
-                From Ideas to Practical, Everyday Software
-              </h2>
-            </div>
-            <div className="lg:col-span-7 space-y-4 text-base leading-relaxed text-slate-600">
-              <p>
-                We combine clear architectural thinking with refined interface
-                craft—transforming complex technical capabilities into
-                commercial software products and customized technology solutions
-                people genuinely enjoy using.
-              </p>
-              <p>
-                Every system is engineered for reliability, responsiveness, and
-                long-term adaptability so your technology grows alongside your
-                needs.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Stage 4 — Our Purpose */}
-      <div
-        style={isReduced ? undefined : getSceneStyle(progress, 3)}
-        className={
-          isReduced
-            ? 'py-8'
-            : 'absolute inset-0 flex items-center justify-center px-4 sm:px-6 lg:px-8'
-        }
-      >
-        <div className="liquid-glass relative w-full max-w-4xl overflow-hidden rounded-[2.25rem] p-10 text-center sm:p-16">
-          <div className="relative z-10 mx-auto max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.2em] text-blue-700 uppercase">
-              <Sparkles className="h-3.5 w-3.5" />
-              Stage 04 — Our Purpose
-            </span>
-            <h2 className="mt-4 font-display text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
-              <span className="text-gradient-amrix">
-                Technology That Fits Your Life.
-              </span>
-            </h2>
-            <p className="mt-4 text-base text-slate-600 sm:text-lg">
-              Designed for clarity. Built for trust. Connected around you.
-            </p>
-          </div>
-        </div>
-      </div>
-    </>
-  );
-
+  /* Reduced Motion: normal stacked text blocks with no tall wrapper or pinning */
   if (reducedMotion) {
     return (
       <section
@@ -264,13 +254,42 @@ export const CompanyIntroSection = forwardRef<HTMLElement>((_, forwardedRef) => 
             'linear-gradient(180deg, var(--bg) 0%, #edf4ff 50%, var(--bg) 100%)',
         }}
       >
-        <div className="relative z-[2] mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 text-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-blue-50/70 px-4 py-1.5 text-xs font-semibold tracking-wider text-blue-700 uppercase">
-              Company Introduction
-            </span>
-          </div>
-          <div className="space-y-8">{renderScenes(true)}</div>
+        <div className="relative z-[2] mx-auto max-w-6xl space-y-16 px-4 sm:px-6 lg:px-8">
+          {STORY_SCENES.map((scene) => (
+            <div
+              key={scene.id}
+              className={
+                scene.closing
+                  ? 'mx-auto max-w-3xl text-center py-6'
+                  : 'max-w-[560px]'
+              }
+            >
+              <span className={`eyebrow-badge ${scene.accentClass}`}>
+                {scene.label}
+              </span>
+              <h2
+                className={`mt-4 font-display text-slate-900 ${
+                  scene.closing
+                    ? 'text-[clamp(38px,6vw,74px)] leading-[1.08]'
+                    : ''
+                }`}
+              >
+                {scene.lines.map((line, idx) => (
+                  <span
+                    key={idx}
+                    className={`block ${line.accent ? 'text-gradient-amrix' : ''}`}
+                  >
+                    {line.text}
+                  </span>
+                ))}
+              </h2>
+              {scene.body && (
+                <p className="section-intro mt-5 text-base leading-relaxed sm:text-lg">
+                  {scene.body}
+                </p>
+              )}
+            </div>
+          ))}
         </div>
       </section>
     );
@@ -280,45 +299,169 @@ export const CompanyIntroSection = forwardRef<HTMLElement>((_, forwardedRef) => 
     <section
       id="about"
       ref={setRefs}
-      className="relative h-[400vh]"
+      className="relative p-0"
       style={{
+        height: `${(STORY_SCENES.length + 1) * 100}vh`,
         background:
-          'linear-gradient(180deg, var(--bg) 0%, #edf4ff 50%, var(--bg) 100%)',
+          'linear-gradient(180deg, var(--bg) 0%, #edf4ff 22%, #edf4ff 78%, var(--bg) 100%)',
       }}
     >
-      {/* Sticky full-screen stage with z-index: 2 above the global fixed artwork */}
+      {/* Sticky full-screen stage: background stays completely still, only text moves */}
       <div className="sticky top-0 z-[2] h-screen w-full overflow-hidden">
-        {/* Top section badge */}
-        <div className="pointer-events-none absolute inset-x-0 top-24 z-20 flex justify-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/80 px-4 py-1.5 text-xs font-semibold tracking-wider text-blue-700 uppercase backdrop-blur-md">
-            Company Introduction
-          </span>
+        {/* Completely still background ambient layer inside the sticky stage */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0"
+        >
+          <div
+            className="absolute right-[6%] top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-full blur-[110px]"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(56, 189, 248, 0.14) 0%, rgba(124, 58, 237, 0.1) 55%, transparent 100%)',
+            }}
+          />
+          <div
+            className="absolute inset-0 opacity-[0.22]"
+            style={{
+              backgroundImage:
+                'radial-gradient(rgba(37, 99, 235, 0.14) 1px, transparent 1px)',
+              backgroundSize: '40px 40px',
+              maskImage:
+                'radial-gradient(ellipse at 72% 50%, black 20%, transparent 72%)',
+              WebkitMaskImage:
+                'radial-gradient(ellipse at 72% 50%, black 20%, transparent 72%)',
+            }}
+          />
         </div>
 
-        {/* Stacked Scenes */}
-        <div className="relative h-full w-full">{renderScenes(false)}</div>
+        {/* Stacked text scenes (position: absolute), all real semantic headings & paragraphs in reading order */}
+        <div className="relative z-10 mx-auto h-full w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+          {STORY_SCENES.map((scene, i) => {
+            const isClosing = Boolean(scene.closing);
+            return (
+              <div
+                key={scene.id}
+                ref={(el) => {
+                  sceneRefs.current[i] = el;
+                }}
+                className={`absolute inset-0 flex items-center px-4 sm:px-6 lg:px-8 ${
+                  isClosing
+                    ? 'justify-center text-center'
+                    : 'justify-center text-center min-[900px]:justify-start min-[900px]:text-left'
+                }`}
+              >
+                <div
+                  className={
+                    isClosing
+                      ? 'mx-auto max-w-4xl'
+                      : 'w-full max-w-[560px] pr-6 min-[900px]:pr-0'
+                  }
+                >
+                  {/* Eyebrow label */}
+                  <span
+                    ref={(el) => {
+                      labelRefs.current[i] = el;
+                    }}
+                    style={{
+                      opacity: i === 0 ? 1 : 0,
+                      transform:
+                        i === 0
+                          ? 'translate3d(0, 0, 0)'
+                          : 'translate3d(0, 60px, 0)',
+                      willChange: 'transform, opacity',
+                      transition:
+                        'transform 0.35s ease-out, opacity 0.35s ease-out',
+                    }}
+                    className={`eyebrow-badge inline-block ${scene.accentClass}`}
+                  >
+                    {scene.label}
+                  </span>
 
-        {/* Side Progress Markers */}
+                  {/* Line-by-line masked headline */}
+                  <h2
+                    className={`mt-4 font-display text-slate-900 ${
+                      isClosing
+                        ? 'text-[clamp(36px,6.2vw,76px)] leading-[1.08]'
+                        : 'text-[clamp(28px,4.4vw,52px)] leading-[1.12]'
+                    }`}
+                  >
+                    {scene.lines.map((line, lineIdx) => (
+                      <span
+                        key={lineIdx}
+                        className="block overflow-hidden py-[0.06em]"
+                      >
+                        <span
+                          ref={(el) => {
+                            lineRefs.current[`${i}-${lineIdx}`] = el;
+                          }}
+                          style={{
+                            opacity: i === 0 ? 1 : 0,
+                            transform:
+                              i === 0
+                                ? 'translate3d(0, 0%, 0)'
+                                : 'translate3d(0, 110%, 0)',
+                            willChange: 'transform, opacity',
+                            transition:
+                              'transform 0.35s ease-out, opacity 0.35s ease-out',
+                          }}
+                          className={`block ${
+                            line.accent ? 'text-gradient-amrix' : ''
+                          }`}
+                        >
+                          {line.text}
+                        </span>
+                      </span>
+                    ))}
+                  </h2>
+
+                  {/* Supporting paragraph */}
+                  {scene.body && (
+                    <p
+                      ref={(el) => {
+                        bodyRefs.current[i] = el;
+                      }}
+                      style={{
+                        opacity: i === 0 ? 1 : 0,
+                        transform:
+                          i === 0
+                            ? 'translate3d(0, 0, 0)'
+                            : 'translate3d(0, 60px, 0)',
+                        willChange: 'transform, opacity',
+                        transition:
+                          'transform 0.35s ease-out, opacity 0.35s ease-out',
+                      }}
+                      className="section-intro mx-auto mt-5 text-base leading-relaxed text-slate-700 sm:text-lg min-[900px]:mx-0"
+                    >
+                      {scene.body}
+                    </p>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Right-edge progress markers */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute right-4 sm:right-8 top-1/2 z-20 -translate-y-1/2 flex flex-col items-center gap-3"
         >
-          {SCENE_LABELS.map((label, idx) => {
-            const isActive = idx === activeSceneIndex;
+          {STORY_SCENES.map((scene, idx) => {
+            const isActive = idx === activeIndex;
             return (
-              <div key={label} className="flex items-center gap-2">
+              <div key={scene.id} className="flex items-center gap-2">
                 <span
-                  className={`hidden sm:inline text-[10px] font-bold tracking-wider transition-colors duration-200 ${
+                  className={`font-display hidden sm:inline text-xs font-bold tracking-wider transition-colors duration-300 ${
                     isActive ? 'text-blue-700' : 'text-slate-400'
                   }`}
                 >
-                  {label}
+                  {scene.marker}
                 </span>
                 <span
-                  className={`block rounded-full transition-all duration-300 ${
+                  className={`block w-1.5 rounded-full transition-all duration-300 ${
                     isActive
-                      ? 'h-7 w-1.5 bg-gradient-to-b from-blue-600 to-violet-600 shadow-sm shadow-blue-500/40'
-                      : 'h-2 w-1.5 bg-slate-300/80'
+                      ? 'h-8 bg-gradient-to-b from-blue-600 to-violet-600 shadow-sm shadow-blue-500/40'
+                      : 'h-2 bg-slate-300/80'
                   }`}
                 />
               </div>

@@ -38,27 +38,26 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
               transition={{ duration: 0.6 }}
               className="lg:col-span-7"
             >
-              <span className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/85 px-4 py-1.5 text-xs font-semibold tracking-wider text-blue-700 uppercase">
+              <span className="eyebrow-badge inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/85 px-4 py-1.5 text-blue-700">
                 <Sparkles className="h-3.5 w-3.5" />
                 Ready When You Are
               </span>
 
-              <h2 className="mt-5 font-display text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-5xl">
-                Let&apos;s Build Something{' '}
-                <span className="text-gradient-amrix">Extraordinary.</span>
+              <h2 className="mt-5 font-display text-slate-900">
+                Let’s build something{' '}
+                <span className="text-gradient-amrix">extraordinary.</span>
               </h2>
 
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-                Turn your ideas into practical software products, intelligent
-                automation, and connected technology experiences designed around
-                real life with AMRIX Tech.
+              <p className="section-intro mt-5 text-base leading-relaxed sm:text-lg">
+                Turn your ideas into practical software products and intelligent
+                technology experiences with AMRIX Tech.
               </p>
 
               <div className="mt-9 flex flex-wrap items-center gap-4">
                 <button
                   type="button"
                   onClick={onStartProject}
-                  className="inline-flex items-center gap-2.5 rounded-full bg-gradient-amrix px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition-all hover:scale-[1.02] hover:shadow-xl"
+                  className="inline-flex items-center gap-2.5 rounded-full bg-gradient-amrix px-7 py-3.5 text-[15px] font-semibold text-white shadow-lg shadow-blue-600/25 transition-all hover:scale-[1.02] hover:shadow-xl"
                 >
                   Start a Project
                   <ArrowRight className="h-4 w-4" />
@@ -67,7 +66,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                 <button
                   type="button"
                   onClick={onContactUs}
-                  className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white/90 px-7 py-3.5 text-sm font-semibold text-slate-800 shadow-xs transition-all hover:border-blue-300 hover:text-blue-700"
+                  className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white/90 px-7 py-3.5 text-[15px] font-semibold text-slate-800 shadow-xs transition-all hover:border-blue-300 hover:text-blue-700"
                 >
                   <Mail className="h-4 w-4 text-blue-600" />
                   Contact Us

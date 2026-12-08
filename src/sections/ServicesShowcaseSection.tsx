@@ -60,7 +60,7 @@ export const ServicesShowcaseSection: React.FC<ServicesShowcaseSectionProps> = (
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-sm border border-blue-100/90 transition-transform duration-300 group-hover:scale-105">
               {SERVICE_ICONS[service.id] ?? <Layers className="h-5 w-5 text-blue-600" />}
             </div>
-            <span className="rounded-full bg-blue-50/90 px-3 py-1 text-[11px] font-semibold text-blue-700">
+            <span className="font-display rounded-full bg-blue-50/90 px-3 py-1 text-xs font-semibold text-blue-700">
               {service.divisionLabel}
             </span>
           </div>
@@ -68,10 +68,10 @@ export const ServicesShowcaseSection: React.FC<ServicesShowcaseSectionProps> = (
           <h3
             className={`mt-6 font-display font-bold text-slate-900 ${
               isFeatured
-                ? 'text-2xl sm:text-3xl'
+                ? 'text-2xl sm:text-[26px]'
                 : isWide
                 ? 'text-xl sm:text-2xl'
-                : 'text-lg sm:text-xl'
+                : 'text-[19px] sm:text-xl'
             }`}
           >
             {service.title}
@@ -98,7 +98,7 @@ export const ServicesShowcaseSection: React.FC<ServicesShowcaseSectionProps> = (
           <button
             type="button"
             onClick={onExploreService}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 transition-colors hover:text-violet-700"
+            className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-blue-700 transition-colors hover:text-violet-700"
           >
             Explore Service
             <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -116,16 +116,17 @@ export const ServicesShowcaseSection: React.FC<ServicesShowcaseSectionProps> = (
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
-            <span className="text-xs font-bold tracking-[0.18em] text-blue-600 uppercase">
+            <span className="eyebrow-badge text-blue-600">
               Services Showcase
             </span>
-            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-              Tailored Capabilities Across Every Digital Surface
+            <h2 className="mt-3 font-display text-slate-900">
+              Services built{' '}
+              <span className="text-gradient-amrix">around you.</span>
             </h2>
           </div>
-          <p className="max-w-md text-sm leading-relaxed text-slate-600 sm:text-base">
-            An editorial look at how our divisions turn complex requirements
-            into calm, dependable software.
+          <p className="section-intro text-sm leading-relaxed sm:text-base">
+            Starting points drawn from our five divisions. The final catalogue
+            is confirmed with each customer.
           </p>
         </div>
 

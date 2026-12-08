@@ -96,7 +96,7 @@ export const ProjectInquiryModal: React.FC<ProjectInquiryModalProps> = ({
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div>
-                    <label htmlFor="inquiry-name" className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                    <label htmlFor="inquiry-name" className="block text-xs font-semibold uppercase tracking-[0.06em] text-slate-600">
                       Your Name
                     </label>
                     <input
@@ -111,7 +111,7 @@ export const ProjectInquiryModal: React.FC<ProjectInquiryModalProps> = ({
                   </div>
 
                   <div>
-                    <label htmlFor="inquiry-email" className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                    <label htmlFor="inquiry-email" className="block text-xs font-semibold uppercase tracking-[0.06em] text-slate-600">
                       Email Address
                     </label>
                     <input
@@ -126,7 +126,7 @@ export const ProjectInquiryModal: React.FC<ProjectInquiryModalProps> = ({
                   </div>
 
                   <div>
-                    <label htmlFor="inquiry-division" className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                    <label htmlFor="inquiry-division" className="block text-xs font-semibold uppercase tracking-[0.06em] text-slate-600">
                       Primary Division
                     </label>
                     <select
@@ -144,7 +144,7 @@ export const ProjectInquiryModal: React.FC<ProjectInquiryModalProps> = ({
                   </div>
 
                   <div>
-                    <label htmlFor="inquiry-summary" className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                    <label htmlFor="inquiry-summary" className="block text-xs font-semibold uppercase tracking-[0.06em] text-slate-600">
                       Project Overview
                     </label>
                     <textarea
@@ -160,7 +160,7 @@ export const ProjectInquiryModal: React.FC<ProjectInquiryModalProps> = ({
 
                   <button
                     type="submit"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-amrix px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition-all hover:shadow-blue-600/30"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-amrix px-6 py-3 text-[15px] font-semibold text-white shadow-lg shadow-blue-600/20 transition-all hover:shadow-blue-600/30"
                   >
                     <Send className="h-4 w-4" />
                     Submit Inquiry
@@ -181,7 +181,7 @@ export const ProjectInquiryModal: React.FC<ProjectInquiryModalProps> = ({
                 <button
                   type="button"
                   onClick={resetAndClose}
-                  className="mt-6 rounded-full bg-slate-900 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
+                  className="mt-6 rounded-full bg-slate-900 px-6 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-slate-800"
                 >
                   Return to Homepage
                 </button>

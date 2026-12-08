@@ -114,13 +114,13 @@ export const Header: React.FC<HeaderProps> = ({
         >
           <a
             href="#hero"
-            className="rounded-full px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-blue-50/80 hover:text-blue-700"
+            className="rounded-full px-3.5 py-2 text-[15px] font-medium text-slate-700 transition-colors hover:bg-blue-50/80 hover:text-blue-700"
           >
             Home
           </a>
           <a
             href="#about"
-            className="rounded-full px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-blue-50/80 hover:text-blue-700"
+            className="rounded-full px-3.5 py-2 text-[15px] font-medium text-slate-700 transition-colors hover:bg-blue-50/80 hover:text-blue-700"
           >
             About
           </a>
@@ -137,7 +137,7 @@ export const Header: React.FC<HeaderProps> = ({
               aria-expanded={divisionsOpen}
               aria-haspopup="menu"
               onClick={() => setDivisionsOpen((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-blue-50/80 hover:text-blue-700"
+              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[15px] font-medium text-slate-700 transition-colors hover:bg-blue-50/80 hover:text-blue-700"
             >
               Divisions
               <ChevronDown
@@ -181,19 +181,19 @@ export const Header: React.FC<HeaderProps> = ({
 
           <a
             href="#services"
-            className="rounded-full px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-blue-50/80 hover:text-blue-700"
+            className="rounded-full px-3.5 py-2 text-[15px] font-medium text-slate-700 transition-colors hover:bg-blue-50/80 hover:text-blue-700"
           >
             Services
           </a>
           <a
             href="#products"
-            className="rounded-full px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-blue-50/80 hover:text-blue-700"
+            className="rounded-full px-3.5 py-2 text-[15px] font-medium text-slate-700 transition-colors hover:bg-blue-50/80 hover:text-blue-700"
           >
             Products
           </a>
           <a
             href="#insights"
-            className="rounded-full px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-blue-50/80 hover:text-blue-700"
+            className="rounded-full px-3.5 py-2 text-[15px] font-medium text-slate-700 transition-colors hover:bg-blue-50/80 hover:text-blue-700"
           >
             Insights
           </a>
@@ -297,7 +297,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={onOpenProjectModal}
-            className="hidden sm:inline-flex items-center justify-center rounded-full bg-gradient-amrix px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-600/30 active:scale-[0.98]"
+            className="hidden sm:inline-flex items-center justify-center rounded-full bg-gradient-amrix px-5 py-2.5 text-[15px] font-semibold text-white shadow-md shadow-blue-600/20 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-600/30 active:scale-[0.98]"
           >
             Start a Project
           </button>
@@ -334,7 +334,7 @@ export const Header: React.FC<HeaderProps> = ({
                   key={item.label}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block rounded-xl px-3.5 py-2.5 text-base font-medium text-slate-800 hover:bg-blue-50/70"
+                  className="block rounded-xl px-3.5 py-2.5 text-[15px] font-medium text-slate-800 hover:bg-blue-50/70"
                 >
                   {item.label}
                 </a>
@@ -346,7 +346,7 @@ export const Header: React.FC<HeaderProps> = ({
                   type="button"
                   aria-expanded={mobileDivisionsOpen}
                   onClick={() => setMobileDivisionsOpen((prev) => !prev)}
-                  className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-base font-medium text-slate-800 hover:bg-blue-50/70"
+                  className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-[15px] font-medium text-slate-800 hover:bg-blue-50/70"
                 >
                   <span>Divisions</span>
                   <ChevronDown
@@ -388,7 +388,7 @@ export const Header: React.FC<HeaderProps> = ({
                   key={item.label}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block rounded-xl px-3.5 py-2.5 text-base font-medium text-slate-800 hover:bg-blue-50/70"
+                  className="block rounded-xl px-3.5 py-2.5 text-[15px] font-medium text-slate-800 hover:bg-blue-50/70"
                 >
                   {item.label}
                 </a>
@@ -401,7 +401,7 @@ export const Header: React.FC<HeaderProps> = ({
                     setMobileMenuOpen(false);
                     onOpenProjectModal();
                   }}
-                  className="w-full rounded-full bg-gradient-amrix px-5 py-3 text-center text-sm font-semibold text-white shadow-md shadow-blue-600/20"
+                  className="w-full rounded-full bg-gradient-amrix px-5 py-3 text-center text-[15px] font-semibold text-white shadow-md shadow-blue-600/20"
                 >
                   Start a Project
                 </button>

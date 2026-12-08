@@ -19,12 +19,12 @@ export const DevelopmentProcessSection: React.FC = () => {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <span className="text-xs font-bold tracking-[0.18em] text-violet-600 uppercase">
+          <span className="eyebrow-badge text-violet-600">
             Our Development Process
           </span>
-          <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-            Five Connected Stages From{' '}
-            <span className="text-gradient-amrix">Vision to Launch</span>
+          <h2 className="mt-3 font-display text-slate-900">
+            Our development{' '}
+            <span className="text-gradient-amrix">process.</span>
           </h2>
         </div>
 
@@ -56,14 +56,14 @@ export const DevelopmentProcessSection: React.FC = () => {
                   {/* Stage Icon Node */}
                   <div className="relative z-10 flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white shadow-md shadow-blue-500/10 border border-blue-100 lg:h-20 lg:w-20">
                     <Icon className="h-6 w-6 text-blue-600 lg:h-7 lg:w-7" />
-                    <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-gradient-amrix text-[10px] font-bold text-white shadow-xs">
+                    <span className="font-display absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-gradient-amrix text-xs font-bold text-white shadow-xs">
                       {stage.step}
                     </span>
                   </div>
 
                   {/* Stage Content Card */}
                   <div className="liquid-glass-subtle flex-1 rounded-2xl p-5 lg:mt-6">
-                    <h3 className="font-display text-lg font-bold text-slate-900">
+                    <h3 className="font-display text-[19px] font-bold text-slate-900">
                       {stage.title}
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-slate-600">

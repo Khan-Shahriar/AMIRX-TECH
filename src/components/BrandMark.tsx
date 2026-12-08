@@ -35,11 +35,11 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
         </div>
       </div>
       <div className="flex flex-col leading-none">
-        <span className="font-display text-lg font-bold tracking-tight text-slate-900">
-          AMRIX <span className="text-gradient-amrix font-semibold">Tech</span>
+        <span className="font-display text-[21px] font-bold tracking-[-0.03em] text-slate-900">
+          AMRIX <span className="text-gradient-amrix font-bold">Tech</span>
         </span>
         {showTagline && (
-          <span className="mt-1 text-[11px] font-medium tracking-wide text-slate-500">
+          <span className="mt-1 text-xs font-medium tracking-wide text-slate-500">
             Technology That Fits Your Life.
           </span>
         )}

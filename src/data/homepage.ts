@@ -23,16 +23,14 @@ export const DIVISIONS: Division[] = [
     id: 'web-mobile',
     name: 'Web & Mobile Development',
     shortName: 'Web & Mobile',
-    tagline: 'Connected digital interfaces across every screen',
-    shortDescription:
-      'Responsive web platforms and fluid mobile applications engineered for clarity, speed, and everyday usability.',
-    fullDescription:
-      'We craft modern web applications and cross-platform mobile experiences that feel effortless from the first tap. Every interface is built around clean architecture, responsive performance, and human-centered interaction.',
+    tagline: 'Websites, web apps and mobile apps.',
+    shortDescription: 'Websites, web apps and mobile apps.',
+    fullDescription: 'Websites, web apps and mobile apps.',
     capabilities: [
-      'Custom Web Applications & Progressive Platforms',
-      'iOS & Android Mobile Experiences',
-      'Design Systems & Interactive UI Engineering',
-      'Cloud-Connected Sync & Real-Time Interfaces',
+      'Personal and portfolio websites',
+      'Custom web apps',
+      'Android, iOS and cross-platform apps',
+      'PWAs, portals and platforms',
     ],
     accentColor: 'blue',
     gradient: 'from-blue-600 to-cyan-500',
@@ -42,16 +40,14 @@ export const DIVISIONS: Division[] = [
     id: 'personal-software',
     name: 'Personal Software Solutions',
     shortName: 'Personal Software',
-    tagline: 'Focused desktop and personal productivity tools',
-    shortDescription:
-      'Dedicated desktop applications and personal software designed to simplify work, organization, and creative flow.',
-    fullDescription:
-      'Personal software should adapt to how individuals think and work—never the reverse. We build fast, distraction-free desktop utilities and personal productivity suites that respect your time and privacy.',
+    tagline: 'Desktop software for personal productivity.',
+    shortDescription: 'Desktop software for personal productivity.',
+    fullDescription: 'Desktop software for personal productivity.',
     capabilities: [
-      'Native-Grade Desktop Applications',
-      'Personal Productivity & Knowledge Workspaces',
-      'Offline-First Sync & Local-First Speed',
-      'Customizable Personal Tooling & Extensions',
+      'Desktop apps',
+      'Personal management systems',
+      'Productivity software',
+      'Custom utilities',
     ],
     accentColor: 'cyan',
     gradient: 'from-cyan-500 to-blue-500',
@@ -61,16 +57,14 @@ export const DIVISIONS: Division[] = [
     id: 'automation',
     name: 'Automation Solutions',
     shortName: 'Automation',
-    tagline: 'Intelligent workflows that remove repetitive friction',
-    shortDescription:
-      'Connected workflow engines and automated pipelines that turn multi-step routines into seamless background actions.',
-    fullDescription:
-      'We design resilient automation systems that connect apps, data sources, and daily triggers into reliable workflows—freeing people to focus on creative and high-value decisions.',
+    tagline: 'Workflows that run themselves.',
+    shortDescription: 'Workflows that run themselves.',
+    fullDescription: 'Workflows that run themselves.',
     capabilities: [
-      'Visual Workflow & Trigger Orchestration',
-      'Cross-App Data & Event Synchronization',
-      'Scheduled & Event-Driven Background Tasks',
-      'Reliable Error Handling & Observability',
+      'Computer and workflow automation',
+      'File and data processing',
+      'App integrations',
+      'Notifications and scheduling',
     ],
     accentColor: 'violet',
     gradient: 'from-violet-600 to-blue-500',
@@ -80,16 +74,14 @@ export const DIVISIONS: Division[] = [
     id: 'smart-home',
     name: 'Smart Home & Connected Living',
     shortName: 'Smart Home',
-    tagline: 'Ambient intelligence for modern living spaces',
-    shortDescription:
-      'Unified home control interfaces and connected device ecosystems that respond naturally to daily routines.',
-    fullDescription:
-      'Connected living works best when devices cooperate quietly in the background. Our smart home solutions unify lighting, climate, security, and presence into calm, intuitive control surfaces.',
+    tagline: 'Connected devices, one dashboard.',
+    shortDescription: 'Connected devices, one dashboard.',
+    fullDescription: 'Connected devices, one dashboard.',
     capabilities: [
-      'Unified Home Control Dashboards',
-      'Presence & Routine-Aware Scenes',
-      'Cross-Protocol Device Interoperability',
-      'Energy & Ambient Environment Insights',
+      'Home control apps',
+      'Smart device integration',
+      'Home automation',
+      'Centralized dashboards',
     ],
     accentColor: 'cyan',
     gradient: 'from-cyan-500 to-violet-500',
@@ -99,16 +91,14 @@ export const DIVISIONS: Division[] = [
     id: 'ai-intelligent',
     name: 'AI & Intelligent Solutions',
     shortName: 'AI Solutions',
-    tagline: 'Practical intelligence built for real-world clarity',
-    shortDescription:
-      'Adaptive AI assistants, semantic search, and intelligent decision systems integrated seamlessly into software.',
-    fullDescription:
-      'We build applied AI systems that augment human judgment without overwhelming the interface—combining natural language understanding, contextual reasoning, and transparent controls.',
+    tagline: 'Intelligent assistants and AI-powered apps.',
+    shortDescription: 'Intelligent assistants and AI-powered apps.',
+    fullDescription: 'Intelligent assistants and AI-powered apps.',
     capabilities: [
-      'Context-Aware AI Assistants & Copilots',
-      'Intelligent Document & Knowledge Synthesis',
-      'Predictive & Adaptive User Experiences',
-      'Privacy-Conscious Model Orchestration',
+      'Personal AI assistants',
+      'AI-powered apps',
+      'Intelligent productivity',
+      'AI integrations',
     ],
     accentColor: 'violet',
     gradient: 'from-blue-600 via-cyan-500 to-violet-600',
@@ -126,137 +116,61 @@ export interface ServiceShowcaseItem {
   highlights: string[];
 }
 
-/**
- * Configurable service showcase entries aligned with AMRIX Tech's five divisions.
- * Designed so services can be updated dynamically from a CMS or API in the future.
- */
 export const SERVICES_SHOWCASE: ServiceShowcaseItem[] = [
   {
     id: 'custom-digital-platforms',
-    title: 'Custom Web & Mobile Product Engineering',
+    title: 'Websites & web apps',
     description:
-      'End-to-end architecture, interactive UI design, and production engineering for customer-facing web platforms and mobile applications.',
+      'Personal sites, custom web apps and portals built to grow with you.',
     divisionId: 'web-mobile',
-    divisionLabel: 'Web & Mobile Development',
+    divisionLabel: 'Web & Mobile',
     layoutRole: 'featured',
-    highlights: ['Responsive Web & Mobile', 'Liquid-Glass Design Systems', 'Real-Time Cloud Sync'],
+    highlights: [],
+  },
+  {
+    id: 'mobile-apps',
+    title: 'Mobile apps',
+    description: 'Android, iOS and cross-platform apps.',
+    divisionId: 'web-mobile',
+    divisionLabel: 'Web & Mobile',
+    layoutRole: 'compact',
+    highlights: [],
   },
   {
     id: 'personal-desktop-suites',
-    title: 'Personal Productivity Software',
-    description:
-      'Fast, thoughtfully crafted desktop applications tailored for individual focus and daily organization.',
+    title: 'Desktop software',
+    description: 'Productivity tools and utilities made for how you work.',
     divisionId: 'personal-software',
-    divisionLabel: 'Personal Software Solutions',
+    divisionLabel: 'Personal Software',
     layoutRole: 'compact',
-    highlights: ['Local-First Speed', 'Clean Interfaces'],
+    highlights: [],
   },
   {
     id: 'workflow-automation',
-    title: 'Connected Workflow Automation',
-    description:
-      'Eliminate repetitive manual steps with event-driven pipelines linking your tools and services.',
+    title: 'Workflow automation',
+    description: 'Remove repetitive work with connected, scheduled workflows.',
     divisionId: 'automation',
-    divisionLabel: 'Automation Solutions',
+    divisionLabel: 'Automation',
     layoutRole: 'compact',
-    highlights: ['Trigger Pipelines', 'Reliable Sync'],
+    highlights: [],
   },
   {
     id: 'smart-living-interfaces',
-    title: 'Smart Home Control Experiences',
-    description:
-      'Unified control surfaces and ambient routines that bring connected devices together effortlessly.',
+    title: 'Smart home',
+    description: 'Control and connect your devices from one place.',
     divisionId: 'smart-home',
-    divisionLabel: 'Smart Home & Connected Living',
+    divisionLabel: 'Smart Home',
     layoutRole: 'compact',
-    highlights: ['Unified Scenes', 'Device Harmony'],
+    highlights: [],
   },
   {
     id: 'applied-ai-systems',
-    title: 'Applied AI & Intelligent Assistants',
-    description:
-      'Purpose-built AI capabilities that summarize, route, and assist inside everyday applications.',
+    title: 'AI assistants',
+    description: 'Personal assistants and AI features inside your own apps.',
     divisionId: 'ai-intelligent',
-    divisionLabel: 'AI & Intelligent Solutions',
-    layoutRole: 'compact',
-    highlights: ['Contextual AI', 'Human-in-the-Loop'],
-  },
-  {
-    id: 'unified-ecosystem-architecture',
-    title: 'Cross-Division Connected Architecture',
-    description:
-      'When your project spans mobile apps, desktop tools, smart devices, and intelligent automation, we unify them under one cohesive architecture.',
-    divisionId: 'ai-intelligent',
-    divisionLabel: 'Integrated Ecosystem',
+    divisionLabel: 'AI & Intelligent',
     layoutRole: 'wide',
-    highlights: ['Single Sign-On Ready', 'API-First Core', 'Scalable Foundation'],
-  },
-];
-
-export interface ProductShowcaseItem {
-  id: string;
-  divisionId: DivisionId;
-  divisionLabel: string;
-  name: string;
-  subtitle: string;
-  description: string;
-  capabilities: string[];
-  mockupType: 'workspace' | 'automation' | 'smarthome' | 'ai';
-  accent: 'blue' | 'cyan' | 'violet';
-}
-
-/**
- * Modular product presentation slots.
- * Replace or extend via API when commercial product records and screenshots are connected.
- */
-export const FEATURED_PRODUCTS: ProductShowcaseItem[] = [
-  {
-    id: 'amrix-unified-workspace',
-    divisionId: 'personal-software',
-    divisionLabel: 'Personal Software Solutions',
-    name: 'Personal Workspace Architecture',
-    subtitle: 'Calm, high-clarity software built around daily focus',
-    description:
-      'Designed as a unified personal command center—combining notes, schedules, and lightweight project tracking in a responsive glassmorphic interface without visual clutter.',
-    capabilities: [
-      'Keyboard-first command palette & instant search',
-      'Offline-ready local storage with seamless sync',
-      'Adaptive light workspace with distraction-free modes',
-    ],
-    mockupType: 'workspace',
-    accent: 'blue',
-  },
-  {
-    id: 'amrix-flow-engine',
-    divisionId: 'automation',
-    divisionLabel: 'Automation Solutions',
-    name: 'Visual Automation Studio',
-    subtitle: 'Turn multi-step routines into effortless background flows',
-    description:
-      'A visual node-and-trigger interface that lets individuals connect everyday apps, notifications, and scheduled actions with transparent execution logs.',
-    capabilities: [
-      'Visual trigger-to-action flow builder',
-      'Conditional branching and smart schedules',
-      'Clear activity timeline and instant pause controls',
-    ],
-    mockupType: 'automation',
-    accent: 'violet',
-  },
-  {
-    id: 'amrix-living-hub',
-    divisionId: 'smart-home',
-    divisionLabel: 'Smart Home & Connected Living',
-    name: 'Connected Living Interface',
-    subtitle: 'One serene surface for ambient home environments',
-    description:
-      'Brings lighting, climate, energy awareness, and presence-based scenes together in an intuitive spatial dashboard designed for wall tablets, desktops, and phones.',
-    capabilities: [
-      'Room-by-room ambient status & quick scenes',
-      'Morning, focus, and evening automated transitions',
-      'Unified device health and energy overview',
-    ],
-    mockupType: 'smarthome',
-    accent: 'cyan',
+    highlights: [],
   },
 ];
 
@@ -270,44 +184,38 @@ export interface WhyChooseItem {
 export const WHY_CHOOSE_ITEMS: WhyChooseItem[] = [
   {
     id: 'human-centered',
-    title: 'Human-Centered Technology',
-    description:
-      "Technology designed around people's actual needs—clear interfaces, thoughtful defaults, and zero unnecessary complexity.",
+    title: 'Human-centered technology',
+    description: 'Designed around people’s actual needs.',
     accent: 'blue',
   },
   {
     id: 'innovation-first',
-    title: 'Innovation First',
-    description:
-      'Modern solutions built with emerging technologies, refined engineering practices, and forward-looking architecture.',
+    title: 'Innovation first',
+    description: 'Modern solutions using emerging technologies.',
     accent: 'cyan',
   },
   {
     id: 'intelligent-automation',
-    title: 'Intelligent Automation',
-    description:
-      'Simplifying repetitive tasks and workflows so software works quietly in the background on your behalf.',
+    title: 'Intelligent automation',
+    description: 'Simplifying repetitive tasks and workflows.',
     accent: 'violet',
   },
   {
     id: 'connected-experiences',
-    title: 'Connected Experiences',
-    description:
-      'Bringing software, devices, and services together into one coherent ecosystem across web, desktop, and home.',
+    title: 'Connected experiences',
+    description: 'Bringing software, devices and services together.',
     accent: 'blue',
   },
   {
     id: 'scalable-solutions',
-    title: 'Scalable Solutions',
-    description:
-      'Products and systems designed to grow gracefully—from a single personal workflow to global consumer scale.',
+    title: 'Scalable solutions',
+    description: 'Products and systems designed to grow.',
     accent: 'cyan',
   },
   {
     id: 'customer-focused',
-    title: 'Customer-Focused Approach',
-    description:
-      'Prioritizing usability, reliability, and responsive support throughout every stage of the product lifecycle.',
+    title: 'Customer-focused approach',
+    description: 'Usability, reliability and support come first.',
     accent: 'violet',
   },
 ];
@@ -322,27 +230,27 @@ export const DEVELOPMENT_PROCESS: ProcessStage[] = [
   {
     step: '01',
     title: 'Discover',
-    description: "Understand the customer's needs, goals, and everyday challenges.",
+    description: 'Understand your needs, goals and challenges.',
   },
   {
     step: '02',
     title: 'Plan & Design',
-    description: 'Define the solution, system architecture, and intuitive user experience.',
+    description: 'Define the solution, architecture and experience.',
   },
   {
     step: '03',
     title: 'Develop',
-    description: 'Build reliable, high-performance software using modern technologies.',
+    description: 'Build with modern technologies.',
   },
   {
     step: '04',
     title: 'Test & Refine',
-    description: 'Validate quality, performance, security, and real-world usability.',
+    description: 'Validate quality, performance, security and usability.',
   },
   {
     step: '05',
     title: 'Launch & Support',
-    description: 'Deliver the solution smoothly and provide ongoing care and evolution.',
+    description: 'Deliver the solution and support it after launch.',
   },
 ];
 
@@ -353,66 +261,10 @@ export type InsightCategory =
   | 'Company News'
   | 'Product Updates';
 
-export interface InsightArticle {
-  id: string;
-  category: Exclude<InsightCategory, 'All'>;
-  title: string;
-  description: string;
-  date: string;
-  readingTime: string;
-  accent: 'blue' | 'cyan' | 'violet';
-}
-
 export const INSIGHT_CATEGORIES: InsightCategory[] = [
   'All',
   'Technology',
   'Innovation',
   'Company News',
   'Product Updates',
-];
-
-/**
- * CMS-ready editorial insights structure for future administrative dashboard management.
- */
-export const INSIGHTS_ARTICLES: InsightArticle[] = [
-  {
-    id: 'designing-calm-software',
-    category: 'Technology',
-    title: 'Designing Calm Software in an Over-Notified World',
-    description:
-      'How human-centered interface architecture reduces cognitive load while keeping powerful capabilities one click away.',
-    date: 'Editorial Architecture',
-    readingTime: '4 min read',
-    accent: 'blue',
-  },
-  {
-    id: 'five-divisions-one-vision',
-    category: 'Company News',
-    title: 'Five Divisions, One Unified Experience: The AMRIX Tech Ecosystem',
-    description:
-      'Connecting web & mobile apps, personal software, automation, smart living, and applied AI under one master brand.',
-    date: 'Brand Perspective',
-    readingTime: '5 min read',
-    accent: 'cyan',
-  },
-  {
-    id: 'ambient-automation-living',
-    category: 'Innovation',
-    title: 'Ambient Automation: When Smart Homes & Workflows Cooperate',
-    description:
-      'Exploring how context-aware triggers bridge personal productivity software with connected living spaces.',
-    date: 'Research Note',
-    readingTime: '6 min read',
-    accent: 'violet',
-  },
-  {
-    id: 'modular-product-foundation',
-    category: 'Product Updates',
-    title: 'Building a Modular Foundation for Future AMRIX Tech Products',
-    description:
-      'A look at the shared design language, accessibility standards, and API-first architecture powering our upcoming releases.',
-    date: 'Platform Update',
-    readingTime: '4 min read',
-    accent: 'blue',
-  },
 ];
