@@ -98,8 +98,8 @@ const GLASS_FRAG = /* glsl */ `
     vec3 rim = pal(fres * 0.9 + N.x * 0.25 + N.y * 0.2 + uTime * 0.04);
     vec3 body = mix(vec3(0.90, 0.96, 1.0), vec3(0.72, 0.92, 1.0), 1.0 - ndv);
     vec3 col = mix(body, rim, clamp(fres * 1.25, 0.0, 1.0)) + vec3(spec + spec2);
-    float a = (0.20 + fres * 0.62 + spec * 0.7 + spec2) * uOpacity;
-    gl_FragColor = vec4(col, clamp(a, 0.0, 0.96));
+    float a = (0.48 + fres * 0.52 + spec * 0.7 + spec2) * uOpacity;
+    gl_FragColor = vec4(col, clamp(a, 0.0, 1.0));
   }
 `;
 
@@ -116,7 +116,7 @@ const CORE_FRAG = /* glsl */ `
     float ndv = clamp(dot(N, V), 0.0, 1.0);
     vec3 c = mix(pal(uTime * 0.05 + 0.1 + N.y * 0.4), pal(0.55 + N.x * 0.3), 0.5);
     vec3 col = mix(c, vec3(1.0), pow(ndv, 3.0) * 0.55);
-    float a = (0.55 + 0.3 * (1.0 - ndv)) * uOpacity;
+    float a = clamp(0.84 + 0.16 * (1.0 - ndv), 0.0, 1.0) * uOpacity;
     gl_FragColor = vec4(col, a);
   }
 `;
@@ -171,39 +171,7 @@ const BIRD_FRAG = /* glsl */ `
     vec3 glass = mix(vColor, vec3(1.0), 0.45);
     vec3 base = mix(glass, vColor, smoothstep(0.0, 1.0, vF));
     vec3 col = base * (0.62 + 0.5 * diff) + rim * 0.25;
-    float a = mix(0.82, 0.95, vF) * uOpacity;
-    gl_FragColor = vec4(col, a);
-  }
-`;
-
-/** Stardust sparkle sprites that trail the cursor. */
-const DUST_VERT = /* glsl */ `
-  attribute float aSize;
-  attribute float aAlpha;
-  attribute vec3 aColor;
-  uniform float uPx;
-  varying float vA;
-  varying vec3 vC;
-  void main() {
-    vA = aAlpha;
-    vC = aColor;
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    gl_Position = projectionMatrix * mv;
-    gl_PointSize = aSize * uPx * (10.0 / -mv.z);
-  }
-`;
-
-const DUST_FRAG = /* glsl */ `
-  varying float vA;
-  varying vec3 vC;
-  void main() {
-    if (vA < 0.01) discard;
-    vec2 p = gl_PointCoord - 0.5;
-    float r = length(p);
-    float core = smoothstep(0.5, 0.0, r);
-    float cross = smoothstep(0.07, 0.0, min(abs(p.x), abs(p.y))) * smoothstep(0.5, 0.1, r) * 0.85;
-    float a = clamp(core * 0.75 + cross, 0.0, 1.0) * vA;
-    vec3 col = mix(vC, vec3(1.0), core * 0.35);
+    float a = mix(0.98, 0.76, vF) * uOpacity;
     gl_FragColor = vec4(col, a);
   }
 `;
@@ -410,7 +378,7 @@ export const GlobalScrollArtwork = ({
       } else {
         theta0[i] = Math.random() * Math.PI * 2;
         ringR[i] = kind[i] === 0 ? 2.2 : 2.7;
-        omega[i] = (kind[i] === 0 ? 0.26 : -0.2) * (0.85 + Math.random() * 0.3);
+        omega[i] = (kind[i] === 0 ? 0.273 : -0.21) * (0.85 + Math.random() * 0.3);
         local[i * 3] = (Math.random() - 0.5) * 0.4;
         local[i * 3 + 1] = (Math.random() - 0.5) * 0.4;
         local[i * 3 + 2] = (Math.random() - 0.5) * 0.4;
@@ -481,43 +449,6 @@ export const GlobalScrollArtwork = ({
     birdMesh.renderOrder = 2;
     scene.add(birdMesh);
 
-    /* ------------------------------ stardust trail --------------------------- */
-    const DUST = 200;
-    const dPos = new Float32Array(DUST * 3);
-    const dVel = new Float32Array(DUST * 3);
-    const dLife = new Float32Array(DUST);
-    const dMax = new Float32Array(DUST).fill(1);
-    const dSize = new Float32Array(DUST);
-    const dAlpha = new Float32Array(DUST);
-    const dColor = new Float32Array(DUST * 3);
-    for (let i = 0; i < DUST; i++) dPos[i * 3 + 2] = -50;
-
-    const dustGeo = new THREE.BufferGeometry();
-    const dPosAttr = new THREE.BufferAttribute(dPos, 3);
-    dPosAttr.setUsage(THREE.DynamicDrawUsage);
-    const dSizeAttr = new THREE.BufferAttribute(dSize, 1);
-    dSizeAttr.setUsage(THREE.DynamicDrawUsage);
-    const dAlphaAttr = new THREE.BufferAttribute(dAlpha, 1);
-    dAlphaAttr.setUsage(THREE.DynamicDrawUsage);
-    const dColorAttr = new THREE.BufferAttribute(dColor, 3);
-    dColorAttr.setUsage(THREE.DynamicDrawUsage);
-    dustGeo.setAttribute('position', dPosAttr);
-    dustGeo.setAttribute('aSize', dSizeAttr);
-    dustGeo.setAttribute('aAlpha', dAlphaAttr);
-    dustGeo.setAttribute('aColor', dColorAttr);
-    const dustMat = new THREE.ShaderMaterial({
-      uniforms: { uPx: { value: pixelRatio } },
-      vertexShader: DUST_VERT,
-      fragmentShader: DUST_FRAG,
-      transparent: true,
-      depthWrite: false,
-    });
-    const dustPoints = new THREE.Points(dustGeo, dustMat);
-    dustPoints.frustumCulled = false;
-    dustPoints.renderOrder = 3;
-    scene.add(dustPoints);
-    let dustCursor = 0;
-
     /* -------------------------------- pointer -------------------------------- */
     const pointer = { x: 0, y: 0, lastX: 0, lastY: 0, active: false, speed: 0 };
     const raycaster = new THREE.Raycaster();
@@ -550,25 +481,6 @@ export const GlobalScrollArtwork = ({
     let loaded = false;
     const tmpDir = new THREE.Vector3();
 
-    const spawnDust = (wx: number, wy: number, vx: number, vy: number) => {
-      const i = dustCursor;
-      dustCursor = (dustCursor + 1) % DUST;
-      // Place slightly in front of the scene (on the same camera ray).
-      dPos[i * 3] = wx * 0.75 + (Math.random() - 0.5) * 0.12;
-      dPos[i * 3 + 1] = wy * 0.75 + (Math.random() - 0.5) * 0.12;
-      dPos[i * 3 + 2] = 2.5;
-      dVel[i * 3] = vx + (Math.random() - 0.5) * 0.9;
-      dVel[i * 3 + 1] = vy + (Math.random() - 0.5) * 0.9 - 0.2;
-      dVel[i * 3 + 2] = (Math.random() - 0.5) * 0.4;
-      dMax[i] = 0.8 + Math.random() * 0.9;
-      dLife[i] = dMax[i];
-      dSize[i] = 14 + Math.random() * 18;
-      varianceColor(Math.random(), tmpColor);
-      dColor[i * 3] = tmpColor.r;
-      dColor[i * 3 + 1] = tmpColor.g;
-      dColor[i * 3 + 2] = tmpColor.b;
-    };
-
     const tick = (now: number) => {
       rafId = 0;
       const dt = Math.min(0.033, Math.max(0.001, (now - last) / 1000));
@@ -585,7 +497,7 @@ export const GlobalScrollArtwork = ({
         exitOffset = Math.max(0, vh - pinnedEl.getBoundingClientRect().bottom);
       }
       const exitFade = clamp(1 - exitOffset / (vh * 0.7), 0, 1);
-      const baseOpacity = isMobile ? 0.6 : 1;
+      const baseOpacity = isMobile ? 0.85 : 1;
       container.style.transform = `translate3d(0, ${-exitOffset.toFixed(1)}px, 0)`;
       container.style.opacity = loaded ? (baseOpacity * exitFade).toFixed(3) : '0';
       if (exitFade <= 0.005) return; // fully gone: loop restarts on next scroll
@@ -613,16 +525,16 @@ export const GlobalScrollArtwork = ({
       }
       const speedBoost = 0.55 + Math.min(pointer.speed / 1800, 1) * 0.8;
 
-      /* Object transform (parallax tilt, breathing). */
+      /* Object transform (parallax tilt, breathing — +5% speed). */
       group.position.set(objCx, objCy, 0);
-      group.rotation.set(0.18 + myS * 0.35, t * 0.2 + mxS * 0.6, 0.05 * Math.sin(t * 0.3));
-      group.scale.setScalar(objScale * (1 + 0.025 * Math.sin(t * 0.9)));
+      group.rotation.set(0.18 + myS * 0.35, t * 0.21 + mxS * 0.6, 0.05 * Math.sin(t * 0.315));
+      group.scale.setScalar(objScale * (1 + 0.025 * Math.sin(t * 0.945)));
       group.updateMatrixWorld(true);
 
       /* Glass core: hover swell, scroll break (shrink + fade as shards leave). */
       const objDist = cursorOn ? Math.hypot(cursorWorld.x - objCx, cursorWorld.y - objCy) : 99;
       hoverS += ((objDist < 2.6 * objScale ? 1 : 0) - hoverS) * Math.min(1, dt * 5);
-      timeUniform.value = t;
+      timeUniform.value = t * 1.05;
       glassUniforms.uAmp.value = 0.085 + hoverS * 0.1 + b * 0.32;
       coreUniforms.uAmp.value = 0.18 + hoverS * 0.08 + b * 0.5;
       const coreScale = 1 - 0.92 * smoothstep(0.3, 0.95, b);
@@ -840,36 +752,8 @@ export const GlobalScrollArtwork = ({
       dirAttr.needsUpdate = true;
       fAttr.needsUpdate = true;
 
-      /* Stardust: emit along the cursor path, then integrate. */
-      if (cursorOn && moveDist > 2 && exitFade > 0.3) {
-        const unitsPerPx = (2 * halfH) / vh;
-        const wvx = (pointer.x - pointer.lastX) / dt * unitsPerPx * 0.12;
-        const wvy = -(pointer.y - pointer.lastY) / dt * unitsPerPx * 0.12;
-        const n = Math.min(4, 1 + Math.floor(moveDist / 14));
-        for (let k = 0; k < n; k++) spawnDust(cursorWorld.x, cursorWorld.y, wvx, wvy);
-        dColorAttr.needsUpdate = true;
-      }
       pointer.lastX = pointer.x;
       pointer.lastY = pointer.y;
-
-      for (let i = 0; i < DUST; i++) {
-        if (dLife[i] <= 0) {
-          dAlpha[i] = 0;
-          continue;
-        }
-        dLife[i] -= dt;
-        const i3 = i * 3;
-        dVel[i3 + 1] -= 0.9 * dt; // gentle fall
-        dPos[i3] += dVel[i3] * dt;
-        dPos[i3 + 1] += dVel[i3 + 1] * dt;
-        dPos[i3 + 2] += dVel[i3 + 2] * dt;
-        const life = Math.max(0, dLife[i] / dMax[i]);
-        dAlpha[i] = life;
-        dSize[i] *= 0.995;
-      }
-      dPosAttr.needsUpdate = true;
-      dAlphaAttr.needsUpdate = true;
-      dSizeAttr.needsUpdate = true;
 
       renderer.render(scene, camera);
       if (!document.hidden) rafId = window.requestAnimationFrame(tick);
@@ -912,11 +796,9 @@ export const GlobalScrollArtwork = ({
       document.removeEventListener('visibilitychange', onVisibility);
       sphereGeo.dispose();
       birdGeo.dispose();
-      dustGeo.dispose();
       glassMat.dispose();
       coreMat.dispose();
       birdMat.dispose();
-      dustMat.dispose();
       renderer.dispose();
       if (canvas.parentNode === mount) mount.removeChild(canvas);
     };
