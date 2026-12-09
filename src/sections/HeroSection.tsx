@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowDown, ArrowRight, Layers, Sparkles } from 'lucide-react';
+import { ArrowDown, ArrowRight, Layers } from 'lucide-react';
 
 export const HeroSection: React.FC = () => {
   const [reducedMotion, setReducedMotion] = useState(() =>
@@ -58,19 +58,6 @@ export const HeroSection: React.FC = () => {
       <div className="relative mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-8">
         {/* Left Side: Hero text column with z-index: 2 */}
         <div className="relative z-[2] lg:col-span-6">
-          {/* 1. Innovation badge */}
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: 'easeOut' }}
-            className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/80 px-4 py-1.5 shadow-sm backdrop-blur-md"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-blue-600" />
-            <span className="eyebrow-badge text-slate-700">
-              TECHNOLOGY THAT FITS YOUR LIFE.
-            </span>
-          </motion.div>
-
           {/* 2. Staggered futuristic gradient headline */}
           <h1 className="mt-6 font-display text-slate-900">
             <motion.span
