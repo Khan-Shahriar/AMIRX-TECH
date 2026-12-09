@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, Mail, Sparkles } from 'lucide-react';
+import { ArrowRight, Mail } from 'lucide-react';
 import { LiquidGlassArtwork } from '../components/LiquidGlassArtwork';
 
 interface FinalCtaSectionProps {
@@ -38,11 +38,6 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
               transition={{ duration: 0.6 }}
               className="lg:col-span-7"
             >
-              <span className="eyebrow-badge inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/85 px-4 py-1.5 text-blue-700">
-                <Sparkles className="h-3.5 w-3.5" />
-                Ready When You Are
-              </span>
-
               <h2 className="mt-5 font-display text-slate-900">
                 Let’s build something{' '}
                 <span className="text-gradient-amrix">extraordinary.</span>
