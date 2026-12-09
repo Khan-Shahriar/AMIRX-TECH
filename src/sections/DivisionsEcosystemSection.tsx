@@ -6,7 +6,6 @@ import {
   Globe,
   Home,
   Laptop,
-  Sparkles,
   Workflow,
 } from 'lucide-react';
 import { DIVISIONS, type DivisionId } from '../data/homepage';
@@ -56,8 +55,8 @@ const NODE_POSITIONS: Record<
   },
   'ai-intelligent': {
     top: '48%',
-    left: '72%',
-    sizeClass: 'w-46 sm:w-52',
+    left: '58%',
+    sizeClass: 'w-40 sm:w-44',
     lineEnd: { x: 288, y: 168 },
     maskCenter: { x: 288, y: 162, rx: 40, ry: 22 },
   },
@@ -243,10 +242,6 @@ export const DivisionsEcosystemSection: React.FC<
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <span className="eyebrow-badge inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/80 px-4 py-1.5 text-blue-700 shadow-xs">
-            <Sparkles className="h-3.5 w-3.5" />
-            Interactive Ecosystem
-          </span>
           <h2 className="mt-4 font-display text-slate-900">
             Five divisions.{' '}
             <span className="text-gradient-amrix">One ecosystem.</span>
@@ -490,7 +485,7 @@ export const DivisionsEcosystemSection: React.FC<
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white shadow-xs border border-blue-100/80">
                         {DIVISION_ICONS[div.id]}
                       </span>
-                      <span className="font-display text-xs font-bold leading-snug text-slate-900">
+                      <span className="min-w-0 break-words font-display text-xs font-bold leading-snug text-slate-900">
                         {div.shortName}
                       </span>
                     </div>
