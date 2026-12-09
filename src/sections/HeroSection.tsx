@@ -115,29 +115,6 @@ export const HeroSection: React.FC = () => {
             </a>
           </motion.div>
 
-          {/* Subtle floating division tags */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.62 }}
-            className="mt-10 flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500"
-          >
-            <span className="rounded-full bg-white/70 px-3 py-1 border border-slate-200/70">
-              Web &amp; Mobile
-            </span>
-            <span className="rounded-full bg-white/70 px-3 py-1 border border-slate-200/70">
-              Personal Software
-            </span>
-            <span className="rounded-full bg-white/70 px-3 py-1 border border-slate-200/70">
-              Automation
-            </span>
-            <span className="rounded-full bg-white/70 px-3 py-1 border border-slate-200/70">
-              Smart Home
-            </span>
-            <span className="rounded-full bg-white/70 px-3 py-1 border border-slate-200/70">
-              AI Solutions
-            </span>
-          </motion.div>
         </div>
 
         {/* Right Side: Empty spacer for the single global fixed artwork (and static fallback for reduced-motion) */}
