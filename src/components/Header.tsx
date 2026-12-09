@@ -40,7 +40,6 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenProjectModal,
   onSelectDivision,
 }) => {
-  const [scrolled, setScrolled] = useState(false);
   const [divisionsOpen, setDivisionsOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -50,12 +49,6 @@ export const Header: React.FC<HeaderProps> = ({
 
   const divisionsRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 18);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   useEffect(() => {
     const handleOutsideClick = (e: MouseEvent) => {
