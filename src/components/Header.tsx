@@ -91,13 +91,9 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? 'bg-white/75 backdrop-blur-xl border-b border-blue-100/80 shadow-[0_8px_30px_rgba(37,99,235,0.06)]'
-          : 'bg-white/35 backdrop-blur-md border-b border-white/40'
-      }`}
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 bg-transparent"
     >
-      <div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="liquid-glass pointer-events-auto mx-auto mt-3 grid h-[74px] max-w-7xl grid-cols-[1fr_auto_1fr] items-center rounded-[26px] px-4 shadow-[0_18px_55px_-24px_rgba(37,99,235,0.28)] sm:px-6 lg:px-8">
         {/* Left: AMRIX Tech Logo */}
         <a
           href="#hero"
@@ -110,11 +106,11 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Center: Main Navigation (Desktop) */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden lg:flex items-center gap-1"
+          className="liquid-glass-subtle hidden items-center gap-0.5 rounded-full p-1.5 lg:flex"
         >
           <a
             href="#hero"
-            className="rounded-full px-3.5 py-2 text-[15px] font-medium text-slate-700 transition-colors hover:bg-blue-50/80 hover:text-blue-700"
+            className="rounded-full px-3.5 py-2 text-[15px] font-medium text-slate-700 transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/90 hover:text-blue-700 hover:shadow-[0_5px_14px_rgba(37,99,235,0.10)]"
           >
             Home
           </a>
@@ -137,7 +133,7 @@ export const Header: React.FC<HeaderProps> = ({
               aria-expanded={divisionsOpen}
               aria-haspopup="menu"
               onClick={() => setDivisionsOpen((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[15px] font-medium text-slate-700 transition-colors hover:bg-blue-50/80 hover:text-blue-700"
+              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[15px] font-medium text-slate-700 transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/90 hover:text-blue-700 hover:shadow-[0_5px_14px_rgba(37,99,235,0.10)]"
             >
               Divisions
               <ChevronDown
@@ -200,7 +196,7 @@ export const Header: React.FC<HeaderProps> = ({
         </nav>
 
         {/* Right: Account Dropdown + Start a Project CTA */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center justify-end gap-2.5">
           {/* Account / Profile Icon */}
           <div ref={accountRef} className="relative">
             <button
@@ -323,7 +319,7 @@ export const Header: React.FC<HeaderProps> = ({
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.22 }}
-            className="overflow-hidden border-t border-blue-100/70 bg-white/95 backdrop-blur-2xl lg:hidden"
+            className="pointer-events-auto mx-auto mt-2 max-w-7xl overflow-hidden rounded-2xl border border-white/80 bg-white/90 shadow-[0_18px_45px_-18px_rgba(37,99,235,0.22)] backdrop-blur-2xl lg:hidden"
           >
             <nav aria-label="Mobile Navigation" className="mx-auto max-w-7xl space-y-1 px-4 py-4">
               {[
