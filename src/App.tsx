@@ -2,7 +2,7 @@ import { lazy, Suspense, useRef, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { Header } from './components/Header';
 import { ProjectInquiryModal } from './components/ProjectInquiryModal';
-import { type DivisionId } from './data/homepage';
+import { type DivisionId, type ServiceShowcaseItem } from './data/homepage';
 import { HeroSection } from './sections/HeroSection';
 import { CompanyIntroSection } from './sections/CompanyIntroSection';
 import { DivisionsEcosystemSection } from './sections/DivisionsEcosystemSection';
@@ -10,7 +10,6 @@ import { ServicesShowcaseSection } from './sections/ServicesShowcaseSection';
 import { FeaturedProductsSection } from './sections/FeaturedProductsSection';
 import { WhyChooseSection } from './sections/WhyChooseSection';
 import { DevelopmentProcessSection } from './sections/DevelopmentProcessSection';
-import { TestimonialsSection } from './sections/TestimonialsSection';
 import { InsightsSection } from './sections/InsightsSection';
 import { FinalCtaSection } from './sections/FinalCtaSection';
 import { FooterSection } from './sections/FooterSection';
@@ -27,15 +26,28 @@ export function App() {
     useState<DivisionId | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<'project' | 'contact'>('project');
+  const [initialDivisionId, setInitialDivisionId] = useState<DivisionId | undefined>();
+  const [initialService, setInitialService] = useState<string | undefined>();
   const pinnedSectionRef = useRef<HTMLElement | null>(null);
 
   const openProjectModal = () => {
     setModalMode('project');
+    setInitialDivisionId(undefined);
+    setInitialService(undefined);
+    setModalOpen(true);
+  };
+
+  const openServiceInquiry = (service: ServiceShowcaseItem) => {
+    setModalMode('project');
+    setInitialDivisionId(service.divisionId);
+    setInitialService(service.title);
     setModalOpen(true);
   };
 
   const openContactModal = () => {
     setModalMode('contact');
+    setInitialDivisionId(undefined);
+    setInitialService(undefined);
     setModalOpen(true);
   };
 
@@ -63,14 +75,13 @@ export function App() {
           <DivisionsEcosystemSection
             selectedDivisionId={selectedDivisionId}
             onSelectDivision={setSelectedDivisionId}
-            onExploreDivision={openProjectModal}
           />
 
           {/* 4. Services Showcase */}
-          <ServicesShowcaseSection onExploreService={openProjectModal} />
+          <ServicesShowcaseSection onExploreService={openServiceInquiry} />
 
           {/* 5. Featured Products */}
-          <FeaturedProductsSection onViewProduct={openProjectModal} />
+          <FeaturedProductsSection />
 
           {/* 6. Why Choose AMRIX Tech? */}
           <WhyChooseSection />
@@ -78,10 +89,7 @@ export function App() {
           {/* 7. Our Development Process */}
           <DevelopmentProcessSection />
 
-          {/* 8. Customer Testimonials */}
-          <TestimonialsSection onStartProject={openProjectModal} />
-
-          {/* 9. Latest News & Insights */}
+          {/* 8. Latest News & Insights */}
           <InsightsSection />
 
           {/* 10. Final Call to Action */}
@@ -100,6 +108,8 @@ export function App() {
         <ProjectInquiryModal
           isOpen={modalOpen}
           initialMode={modalMode}
+          initialDivisionId={initialDivisionId}
+          initialService={initialService}
           onClose={() => setModalOpen(false)}
         />
       </div>

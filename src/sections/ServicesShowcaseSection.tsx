@@ -12,7 +12,7 @@ import {
 import { SERVICES_SHOWCASE, type ServiceShowcaseItem } from '../data/homepage';
 
 interface ServicesShowcaseSectionProps {
-  onExploreService: () => void;
+  onExploreService: (service: ServiceShowcaseItem) => void;
 }
 
 const SERVICE_ICONS: Record<string, React.ReactNode> = {
@@ -97,10 +97,10 @@ export const ServicesShowcaseSection: React.FC<ServicesShowcaseSectionProps> = (
         <div className="mt-7 pt-4 border-t border-slate-200/60">
           <button
             type="button"
-            onClick={onExploreService}
+            onClick={() => onExploreService(service)}
             className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-blue-700 transition-colors hover:text-violet-700"
           >
-            Explore Service
+            Discuss This Service
             <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </button>
         </div>
@@ -125,8 +125,7 @@ export const ServicesShowcaseSection: React.FC<ServicesShowcaseSectionProps> = (
             </h2>
           </div>
           <p className="section-intro text-sm leading-relaxed sm:text-base">
-            Starting points drawn from our five divisions. The final catalogue
-            is confirmed with each customer.
+            Explore practical software and technology solutions designed around your goals, challenges, and everyday needs.
           </p>
         </div>
 

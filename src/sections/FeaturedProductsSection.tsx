@@ -1,14 +1,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, Layers } from 'lucide-react';
+import { Layers } from 'lucide-react';
 
-interface FeaturedProductsSectionProps {
-  onViewProduct: () => void;
-}
-
-export const FeaturedProductsSection: React.FC<
-  FeaturedProductsSectionProps
-> = ({ onViewProduct }) => {
+export const FeaturedProductsSection: React.FC = () => {
   return (
     <section
       id="products"
@@ -25,22 +19,11 @@ export const FeaturedProductsSection: React.FC<
               <span className="text-gradient-amrix">software products.</span>
             </h2>
             <p className="section-intro mt-4 text-base leading-relaxed sm:text-lg">
-              Each product will get its own scroll story: interface preview,
-              features and a View Product link.
+              Discover software designed to make everyday tasks easier,
+              improve productivity, and bring intelligent technology into daily life.
             </p>
           </div>
 
-          <a
-            href="#products"
-            onClick={(e) => {
-              e.preventDefault();
-              onViewProduct();
-            }}
-            className="inline-flex items-center gap-2 text-[15px] font-semibold text-blue-700 transition-colors hover:text-violet-700"
-          >
-            Explore All Products
-            <ArrowRight className="h-4 w-4" />
-          </a>
         </div>
 
         {/* Friendly Empty State */}
@@ -55,11 +38,10 @@ export const FeaturedProductsSection: React.FC<
             <Layers className="h-7 w-7" />
           </div>
           <h3 className="mt-6 font-display text-2xl font-bold text-slate-900">
-            Products are being prepared
+            Our software catalogue is in preparation
           </h3>
           <p className="section-intro mx-auto mt-3 text-base leading-relaxed">
-            Real product details and screenshots will appear here once they are
-            ready to publish.
+            Product information will appear here when it is ready to share. No products are available to browse just yet.
           </p>
         </motion.div>
       </div>

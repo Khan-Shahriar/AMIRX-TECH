@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  ArrowRight,
   Check,
   Cpu,
   Globe,
@@ -15,7 +14,6 @@ import { DIVISIONS, type DivisionId } from '../data/homepage';
 interface DivisionsEcosystemSectionProps {
   selectedDivisionId: DivisionId | null;
   onSelectDivision: (id: DivisionId) => void;
-  onExploreDivision: () => void;
 }
 
 const NODE_POSITIONS: Record<
@@ -75,7 +73,7 @@ const DIVISION_ICONS: Record<DivisionId, React.ReactNode> = {
 
 export const DivisionsEcosystemSection: React.FC<
   DivisionsEcosystemSectionProps
-> = ({ selectedDivisionId, onSelectDivision, onExploreDivision }) => {
+> = ({ selectedDivisionId, onSelectDivision }) => {
   const [hoveredId, setHoveredId] = useState<DivisionId | null>(null);
   const [focusedId, setFocusedId] = useState<DivisionId | null>(null);
   const [isLit, setIsLit] = useState(false);
@@ -590,14 +588,9 @@ export const DivisionsEcosystemSection: React.FC<
                   </div>
 
                   <div className="mt-8 flex items-center justify-between border-t border-slate-200/70 pt-6">
-                    <button
-                      type="button"
-                      onClick={onExploreDivision}
-                      className="inline-flex items-center gap-2 rounded-full bg-gradient-amrix px-6 py-2.5 text-[15px] font-semibold text-white shadow-md shadow-blue-600/20 transition-all hover:scale-[1.02]"
-                    >
-                      Explore Division
-                      <ArrowRight className="h-4 w-4" />
-                    </button>
+                    <span className="text-xs font-medium text-slate-500">
+                      Division overview
+                    </span>
                     <span className="text-xs text-slate-500">
                       {DIVISIONS.findIndex((d) => d.id === activeDivision.id) + 1} /{' '}
                       {DIVISIONS.length}
@@ -620,7 +613,7 @@ export const DivisionsEcosystemSection: React.FC<
                     Choose a division
                   </h3>
                   <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
-                    Hover to preview, click or tap to open details.
+                    Select a division to preview its focus and capabilities.
                   </p>
                 </motion.div>
               )}

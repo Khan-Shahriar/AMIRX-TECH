@@ -1,17 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, Send, Sparkles, X } from 'lucide-react';
-import { DIVISIONS } from '../data/homepage';
+import { DIVISIONS, type DivisionId } from '../data/homepage';
 
 interface ProjectInquiryModalProps {
   isOpen: boolean;
   initialMode?: 'project' | 'contact';
+  initialDivisionId?: DivisionId;
+  initialService?: string;
   onClose: () => void;
 }
 
 export const ProjectInquiryModal: React.FC<ProjectInquiryModalProps> = ({
   isOpen,
   initialMode = 'project',
+  initialDivisionId,
+  initialService,
   onClose,
 }) => {
   const [name, setName] = useState('');
@@ -19,6 +23,12 @@ export const ProjectInquiryModal: React.FC<ProjectInquiryModalProps> = ({
   const [division, setDivision] = useState(DIVISIONS[0].id);
   const [summary, setSummary] = useState('');
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setDivision(initialDivisionId ?? DIVISIONS[0].id);
+    setSummary(initialService ? `I'm interested in ${initialService}. ` : '');
+  }, [isOpen, initialDivisionId, initialService]);
 
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
@@ -38,6 +48,7 @@ export const ProjectInquiryModal: React.FC<ProjectInquiryModalProps> = ({
     setName('');
     setEmail('');
     setSummary('');
+    setDivision(DIVISIONS[0].id);
     onClose();
   };
 
@@ -90,7 +101,9 @@ export const ProjectInquiryModal: React.FC<ProjectInquiryModalProps> = ({
                       : 'Get in Touch with Us'}
                   </h2>
                   <p className="mt-1.5 text-sm text-slate-600">
-                    Share what you are looking to build or explore across our five divisions.
+                    {initialMode === 'project'
+                      ? 'Tell us about the solution you would like to explore.'
+                      : 'Send a general message to the AMRIX Tech team.'}
                   </p>
                 </div>
 
@@ -125,6 +138,7 @@ export const ProjectInquiryModal: React.FC<ProjectInquiryModalProps> = ({
                     />
                   </div>
 
+                  {initialMode === 'project' && (
                   <div>
                     <label htmlFor="inquiry-division" className="block text-xs font-semibold uppercase tracking-[0.06em] text-slate-600">
                       Primary Division
@@ -142,10 +156,11 @@ export const ProjectInquiryModal: React.FC<ProjectInquiryModalProps> = ({
                       ))}
                     </select>
                   </div>
+                  )}
 
                   <div>
                     <label htmlFor="inquiry-summary" className="block text-xs font-semibold uppercase tracking-[0.06em] text-slate-600">
-                      Project Overview
+                      {initialMode === 'project' ? 'Project Overview' : 'Your Message'}
                     </label>
                     <textarea
                       id="inquiry-summary"
@@ -153,7 +168,9 @@ export const ProjectInquiryModal: React.FC<ProjectInquiryModalProps> = ({
                       required
                       value={summary}
                       onChange={(e) => setSummary(e.target.value)}
-                      placeholder="Tell us about your goals, timeline, or idea..."
+                      placeholder={initialMode === 'project'
+                        ? 'Tell us about your goals, timeline, or idea...'
+                        : 'How can we help you?'}
                       className="mt-1.5 w-full rounded-xl border border-slate-200/90 bg-white/85 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
                     />
                   </div>
@@ -163,7 +180,7 @@ export const ProjectInquiryModal: React.FC<ProjectInquiryModalProps> = ({
                     className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-amrix px-6 py-3 text-[15px] font-semibold text-white shadow-lg shadow-blue-600/20 transition-all hover:shadow-blue-600/30"
                   >
                     <Send className="h-4 w-4" />
-                    Submit Inquiry
+                    {initialMode === 'project' ? 'Preview Inquiry' : 'Prepare Message'}
                   </button>
                 </form>
               </>
@@ -173,10 +190,10 @@ export const ProjectInquiryModal: React.FC<ProjectInquiryModalProps> = ({
                   <CheckCircle2 className="h-8 w-8" />
                 </div>
                 <h3 className="mt-4 font-display text-2xl font-bold text-slate-900">
-                  Inquiry Prepared
+                  {initialMode === 'project' ? 'Inquiry Preview' : 'Message Preview'}
                 </h3>
                 <p className="mt-2 text-sm text-slate-600">
-                  Thank you, {name || 'there'}. Your project inquiry has been captured in this preview interface and is ready to connect to the AMRIX Tech backend API.
+                  Thank you, {name || 'there'}. This is a preview only—your details have not been sent or stored. The form must be connected to the AMRIX Tech backend before live submissions can be accepted.
                 </p>
                 <button
                   type="button"
