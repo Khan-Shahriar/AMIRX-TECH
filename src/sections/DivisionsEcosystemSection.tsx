@@ -6,6 +6,7 @@ import {
   Globe,
   Home,
   Laptop,
+  Sparkles,
   Workflow,
 } from 'lucide-react';
 import { DIVISIONS, type DivisionId } from '../data/homepage';
