@@ -139,23 +139,23 @@ export const ProjectInquiryModal: React.FC<ProjectInquiryModalProps> = ({
                   </div>
 
                   {initialMode === 'project' && (
-                  <div>
-                    <label htmlFor="inquiry-division" className="block text-xs font-semibold uppercase tracking-[0.06em] text-slate-600">
-                      Primary Division
-                    </label>
-                    <select
-                      id="inquiry-division"
-                      value={division}
-                      onChange={(e) => setDivision(e.target.value as typeof division)}
-                      className="mt-1.5 w-full rounded-xl border border-slate-200/90 bg-white/85 px-4 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
-                    >
-                      {DIVISIONS.map((d) => (
-                        <option key={d.id} value={d.id}>
-                          {d.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                    <div>
+                      <label htmlFor="inquiry-division" className="block text-xs font-semibold uppercase tracking-[0.06em] text-slate-600">
+                        Primary Division
+                      </label>
+                      <select
+                        id="inquiry-division"
+                        value={division}
+                        onChange={(e) => setDivision(e.target.value as typeof division)}
+                        className="mt-1.5 w-full rounded-xl border border-slate-200/90 bg-white/85 px-4 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                      >
+                        {DIVISIONS.map((d) => (
+                          <option key={d.id} value={d.id}>
+                            {d.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   )}
 
                   <div>

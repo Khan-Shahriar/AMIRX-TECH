@@ -18,7 +18,6 @@ export const InsightsSection: React.FC = () => {
               <span className="text-gradient-amrix">insights.</span>
             </h2>
           </div>
-
         </div>
 
         <div className="mx-auto mt-12 max-w-2xl rounded-[1.5rem] border border-blue-100/80 bg-white/70 px-6 py-8 text-center shadow-sm sm:px-10">

@@ -73,7 +73,7 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
           </div>
 
           {/* Five Divisions */}
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-4">
             <h3 className="font-display text-sm font-bold tracking-wide text-slate-900 uppercase">
               Divisions
             </h3>
@@ -91,7 +91,6 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
               ))}
             </ul>
           </div>
-
         </div>
 
         <div className="mt-10 border-t border-slate-200/70 pt-8 text-center text-xs text-slate-500 sm:text-left">

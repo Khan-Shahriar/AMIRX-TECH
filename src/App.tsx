@@ -92,14 +92,14 @@ export function App() {
           {/* 8. Latest News & Insights */}
           <InsightsSection />
 
-          {/* 10. Final Call to Action */}
+          {/* 9. Final Call to Action */}
           <FinalCtaSection
             onStartProject={openProjectModal}
             onContactUs={openContactModal}
           />
         </main>
 
-        {/* 11. Interactive Footer */}
+        {/* 10. Interactive Footer */}
         <FooterSection
           onSelectDivision={setSelectedDivisionId}
           onContactUs={openContactModal}
