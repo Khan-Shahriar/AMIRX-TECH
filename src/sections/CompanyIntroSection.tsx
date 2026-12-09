@@ -347,8 +347,6 @@ export const CompanyIntroSection = forwardRef<HTMLElement>((_, forwardedRef) => 
                 className={`absolute inset-0 flex items-center px-4 sm:px-6 lg:px-8 ${
                   isClosing
                     ? 'justify-center text-center'
-                    : scene.id === 'create'
-                    ? 'justify-center text-center min-[900px]:justify-end min-[900px]:text-right'
                     : 'justify-center text-center min-[900px]:justify-start min-[900px]:text-left'
                 }`}
               >
@@ -356,8 +354,6 @@ export const CompanyIntroSection = forwardRef<HTMLElement>((_, forwardedRef) => 
                   className={
                     isClosing
                       ? 'mx-auto max-w-4xl'
-                      : scene.id === 'create'
-                      ? 'w-full max-w-[560px] pl-6 min-[900px]:ml-auto min-[900px]:pl-0'
                       : 'w-full max-w-[560px] pr-6 min-[900px]:pr-0'
                   }
                 >
