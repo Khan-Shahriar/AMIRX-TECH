@@ -3,6 +3,7 @@ import { MotionConfig } from 'framer-motion';
 import { Header } from './components/Header';
 import { ProjectInquiryModal } from './components/ProjectInquiryModal';
 import { type DivisionId, type ServiceShowcaseItem } from './data/homepage';
+import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
 import { HeroSection } from './sections/HeroSection';
 import { CompanyIntroSection } from './sections/CompanyIntroSection';
 import { DivisionsEcosystemSection } from './sections/DivisionsEcosystemSection';
@@ -29,6 +30,7 @@ export function App() {
   const [initialDivisionId, setInitialDivisionId] = useState<DivisionId | undefined>();
   const [initialService, setInitialService] = useState<string | undefined>();
   const pinnedSectionRef = useRef<HTMLElement | null>(null);
+  const reducedMotion = usePrefersReducedMotion();
 
   const openProjectModal = () => {
     setModalMode('project');
@@ -61,9 +63,11 @@ export function App() {
 
         <main>
           {/* Single continuous global artwork across Hero and pinned Company Introduction */}
-          <Suspense fallback={null}>
-            <GlobalScrollArtwork pinnedSectionRef={pinnedSectionRef} />
-          </Suspense>
+          {!reducedMotion && (
+            <Suspense fallback={null}>
+              <GlobalScrollArtwork pinnedSectionRef={pinnedSectionRef} />
+            </Suspense>
+          )}
 
           {/* 1. Hero Section */}
           <HeroSection />

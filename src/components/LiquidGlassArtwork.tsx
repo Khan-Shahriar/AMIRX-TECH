@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 interface LiquidGlassArtworkProps {
   variant?: 'hero' | 'cta';
@@ -10,7 +11,7 @@ export const LiquidGlassArtwork: React.FC<LiquidGlassArtworkProps> = ({
   variant = 'hero',
   className = '',
 }) => {
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const reducedMotion = usePrefersReducedMotion();
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -25,14 +26,6 @@ export const LiquidGlassArtwork: React.FC<LiquidGlassArtworkProps> = ({
   const layer2Y = useTransform(smoothY, [-0.5, 0.5], [16, -16]);
   const rotateY = useTransform(smoothX, [-0.5, 0.5], [-8, 8]);
   const rotateX = useTransform(smoothY, [-0.5, 0.5], [8, -8]);
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReducedMotion(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
-  }, []);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (reducedMotion) return;

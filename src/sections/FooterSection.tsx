@@ -7,6 +7,8 @@ interface FooterSectionProps {
   onContactUs: () => void;
 }
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 export const FooterSection: React.FC<FooterSectionProps> = ({
   onSelectDivision,
   onContactUs,
@@ -94,7 +96,7 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
         </div>
 
         <div className="mt-10 border-t border-slate-200/70 pt-8 text-center text-xs text-slate-500 sm:text-left">
-          <p>© {new Date().getFullYear()} AMRIX Tech. All rights reserved.</p>
+          <p>© {CURRENT_YEAR} AMRIX Tech. All rights reserved.</p>
         </div>
       </div>
     </footer>

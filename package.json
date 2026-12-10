@@ -1,11 +1,18 @@
 {
-  "name": "anty",
+  "name": "amrix-tech-website",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "description": "Official public website for AMRIX Tech — Technology That Fits Your Life.",
+  "homepage": "https://www.amrixtech.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Khan-Shahriar/AMIRX-TECH.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "typecheck": "tsc -b",
     "lint": "oxlint",
     "preview": "vite preview"
   },

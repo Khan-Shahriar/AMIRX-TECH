@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Check,
@@ -76,15 +77,12 @@ export const DivisionsEcosystemSection: React.FC<
 > = ({ selectedDivisionId, onSelectDivision }) => {
   const [hoveredId, setHoveredId] = useState<DivisionId | null>(null);
   const [focusedId, setFocusedId] = useState<DivisionId | null>(null);
-  const [isLit, setIsLit] = useState(false);
+  const [litOnScroll, setLitOnScroll] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const canvasRef = useRef<HTMLDivElement>(null);
 
-  const [reducedMotion, setReducedMotion] = useState(() =>
-    typeof window !== 'undefined'
-      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      : false
-  );
+  const reducedMotion = usePrefersReducedMotion();
+  const isLit = reducedMotion || litOnScroll;
 
   const activeDivision =
     selectedDivisionId !== null
@@ -94,20 +92,9 @@ export const DivisionsEcosystemSection: React.FC<
   // Only one node & wire highlighted at a time (hover/focus takes precedence, else selected)
   const highlightedId = hoveredId ?? focusedId ?? selectedDivisionId;
 
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReducedMotion(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-
   // 1. Trigger: once at 35% visibility, add "lit" and disconnect trigger observer
   useEffect(() => {
-    if (reducedMotion) {
-      setIsLit(true);
-      return;
-    }
+    if (reducedMotion) return;
 
     const el = canvasRef.current;
     if (!el) return;
@@ -115,7 +102,7 @@ export const DivisionsEcosystemSection: React.FC<
     const triggerObserver = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
-          setIsLit(true);
+          setLitOnScroll(true);
           triggerObserver.disconnect();
         }
       },

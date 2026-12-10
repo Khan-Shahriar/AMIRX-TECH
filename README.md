@@ -1,32 +1,85 @@
-# React + TypeScript + Vite
+# AMRIX Tech — Official Public Website
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**Tagline:** Technology That Fits Your Life.  
+**Official Domain:** [https://www.amrixtech.com](https://www.amrixtech.com) (`amrixtech.com` redirects to `www.amrixtech.com`)  
+**Repository:** `Khan-Shahriar/AMIRX-TECH`
 
-Currently, two official plugins are available:
+This repository contains the public-facing AMRIX Tech company homepage built with React, TypeScript, Vite, Tailwind CSS, Framer Motion, and Three.js.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tech Stack
 
-## React Compiler
+- **Framework:** React 19 + TypeScript
+- **Build Tool:** Vite 8 (`@tailwindcss/vite`)
+- **Styling:** Tailwind CSS v4 + custom liquid-glass design tokens (`src/index.css`)
+- **Animations & 3D:** Framer Motion + lazy-loaded Three.js WebGL scene (`src/components/GlobalScrollArtwork.tsx`)
+- **Icons:** Lucide React
+- **Linting:** Oxlint (`npm run lint`)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Project Structure
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```text
+src/
+├── components/
+│   ├── BrandMark.tsx             # AMRIX Tech geometric logo & wordmark
+│   ├── GlobalScrollArtwork.tsx   # Lazy-loaded 3D WebGL hero & scroll-to-birds artwork
+│   ├── Header.tsx                # Sticky glass header, divisions dropdown, preview account menu
+│   ├── LiquidGlassArtwork.tsx    # Liquid-glass 3D artwork for Final CTA
+│   └── ProjectInquiryModal.tsx   # Project inquiry & contact preview modal
+├── config/
+│   └── env.ts                    # Typed public environment configuration
+├── data/
+│   └── homepage.ts               # Divisions, services, values, process, and insight categories
+├── hooks/
+│   └── usePrefersReducedMotion.ts# Shared reduced-motion media query hook
+├── lib/
+│   └── apiClient.ts              # Typed frontend API client boundary for future backend integration
+├── sections/
+│   ├── HeroSection.tsx
+│   ├── CompanyIntroSection.tsx   # Pinned 4-stage scroll story
+│   ├── DivisionsEcosystemSection.tsx
+│   ├── ServicesShowcaseSection.tsx
+│   ├── FeaturedProductsSection.tsx
+│   ├── WhyChooseSection.tsx
+│   ├── DevelopmentProcessSection.tsx
+│   ├── TestimonialsSection.tsx   # Intentionally excluded from App.tsx until verified reviews exist
+│   ├── InsightsSection.tsx
+│   ├── FinalCtaSection.tsx
+│   └── FooterSection.tsx
+├── App.tsx
+├── index.css
+└── main.tsx
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Getting Started
+
+```bash
+npm install
+npm run dev
+```
+
+### Validation Commands
+
+```bash
+npm run lint       # Run Oxlint checks
+npm run typecheck  # Run TypeScript compiler check (tsc -b)
+npm run build      # Type-check and build production bundle
+```
+
+## Environment Variables
+
+Copy `.env.example` to `.env.local` if you need to configure public frontend variables:
+
+- `VITE_SITE_URL` *(public)* — Canonical site URL (`https://www.amrixtech.com`).
+- `VITE_API_BASE_URL` *(public)* — Optional base URL for future backend REST API communication.
+
+> **Security Note:** Only `VITE_*` variables are exposed to the browser bundle. Never place API secrets, database credentials, or private tokens in frontend environment variables.
+
+## Future Architecture Roadmap
+
+This repository covers **only the Public Company Website**. Future phases will separate:
+1. **Public Company Website** (this application)
+2. **Customer Portal** (authenticated customer dashboard, projects, products, and support)
+3. **Administrative Dashboard** (CMS management for products, insights, and testimonials)
+4. **Backend REST API** (separate service handling inquiries, authentication, and data persistence)
+
+Currently, the Project Inquiry modal and Header account menu options operate as **non-functional UI previews** until the backend API is connected.

@@ -1,6 +1,43 @@
 import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
-import * as THREE from 'three';
+import {
+  BufferAttribute,
+  Color,
+  DoubleSide,
+  DynamicDrawUsage,
+  Euler,
+  Group,
+  IcosahedronGeometry,
+  InstancedBufferAttribute,
+  InstancedBufferGeometry,
+  LinearSRGBColorSpace,
+  MathUtils,
+  Matrix4,
+  Mesh,
+  PerspectiveCamera,
+  Plane,
+  Raycaster,
+  Scene,
+  ShaderMaterial,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+} from 'three';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+
+function isWebGLAvailable(): boolean {
+  if (typeof document === 'undefined') return true;
+  try {
+    const testCanvas = document.createElement('canvas');
+    return Boolean(
+      testCanvas.getContext('webgl2') ||
+        testCanvas.getContext('webgl') ||
+        testCanvas.getContext('experimental-webgl')
+    );
+  } catch {
+    return false;
+  }
+}
 
 interface GlobalScrollArtworkProps {
   pinnedSectionRef: RefObject<HTMLElement | null>;
@@ -20,15 +57,15 @@ function smoothstep(e0: number, e1: number, x: number): number {
 }
 
 /** Brand colours are passed to custom shaders as display-ready (no colour management). */
-function rawColor(hex: number): THREE.Color {
-  return new THREE.Color().setHex(hex, THREE.LinearSRGBColorSpace);
+function rawColor(hex: number): Color {
+  return new Color().setHex(hex, LinearSRGBColorSpace);
 }
 
 const BLUE = rawColor(0x2563eb);
 const CYAN = rawColor(0x06b6d4);
 const VIOLET = rawColor(0x7c3aed);
 
-function varianceColor(u: number, out: THREE.Color): THREE.Color {
+function varianceColor(u: number, out: Color): Color {
   return u < 0.5
     ? out.copy(BLUE).lerp(CYAN, u * 2)
     : out.copy(CYAN).lerp(VIOLET, (u - 0.5) * 2);
@@ -217,37 +254,24 @@ export const GlobalScrollArtwork = ({
 }: GlobalScrollArtworkProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const mountRef = useRef<HTMLDivElement>(null);
-  const [failed, setFailed] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(() =>
-    typeof window !== 'undefined'
-      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      : false
-  );
+  const [failed] = useState(() => !isWebGLAvailable());
+  const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReducedMotion(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-
-  useEffect(() => {
-    if (reducedMotion) return;
+    if (reducedMotion || failed) return;
     const container = containerRef.current;
     const mount = mountRef.current;
     if (!container || !mount) return;
 
     /* ---------------------------- renderer / scene ---------------------------- */
-    let renderer: THREE.WebGLRenderer;
+    let renderer: WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({
+      renderer = new WebGLRenderer({
         alpha: true,
         antialias: true,
         powerPreference: 'high-performance',
       });
     } catch {
-      setFailed(true);
       return;
     }
     renderer.setClearColor(0x000000, 0);
@@ -257,13 +281,13 @@ export const GlobalScrollArtwork = ({
     canvas.style.cssText = 'display:block;width:100%;height:100%;';
     mount.appendChild(canvas);
 
-    const scene = new THREE.Scene();
+    const scene = new Scene();
     const FOV = 40;
     const CAM_DIST = 10;
-    const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 60);
+    const camera = new PerspectiveCamera(FOV, 1, 0.1, 60);
     camera.position.set(0, 0, CAM_DIST);
 
-    let halfH = Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * CAM_DIST;
+    let halfH = Math.tan(MathUtils.degToRad(FOV / 2)) * CAM_DIST;
     let halfW = halfH;
     let isMobile = window.innerWidth < 900;
     let objCx = 0;
@@ -276,7 +300,7 @@ export const GlobalScrollArtwork = ({
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      halfH = Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * CAM_DIST;
+      halfH = Math.tan(MathUtils.degToRad(FOV / 2)) * CAM_DIST;
       halfW = halfH * camera.aspect;
       isMobile = w < 900;
       const EXTENT = 2.85; // outer ring radius incl. jitter, in object units
@@ -297,10 +321,10 @@ export const GlobalScrollArtwork = ({
     layout();
 
     /* ------------------------------ glass core ------------------------------- */
-    const group = new THREE.Group();
+    const group = new Group();
     scene.add(group);
 
-    const sphereGeo = new THREE.IcosahedronGeometry(1, 20);
+    const sphereGeo = new IcosahedronGeometry(1, 20);
     const timeUniform = { value: 0 };
     const glassUniforms = {
       uTime: timeUniform,
@@ -314,23 +338,23 @@ export const GlobalScrollArtwork = ({
       uRadius: { value: 0.62 },
       uOpacity: { value: 1 },
     };
-    const glassMat = new THREE.ShaderMaterial({
+    const glassMat = new ShaderMaterial({
       uniforms: glassUniforms,
       vertexShader: GLASS_VERT,
       fragmentShader: GLASS_FRAG,
       transparent: true,
       depthWrite: false,
     });
-    const coreMat = new THREE.ShaderMaterial({
+    const coreMat = new ShaderMaterial({
       uniforms: coreUniforms,
       vertexShader: GLASS_VERT,
       fragmentShader: CORE_FRAG,
       transparent: true,
       depthWrite: false,
     });
-    const coreMesh = new THREE.Mesh(sphereGeo, coreMat);
+    const coreMesh = new Mesh(sphereGeo, coreMat);
     coreMesh.renderOrder = 0;
-    const glassMesh = new THREE.Mesh(sphereGeo, glassMat);
+    const glassMesh = new Mesh(sphereGeo, glassMat);
     glassMesh.renderOrder = 1;
     group.add(coreMesh, glassMesh);
 
@@ -349,10 +373,10 @@ export const GlobalScrollArtwork = ({
     const ringR = new Float32Array(COUNT);
     const local = new Float32Array(COUNT * 3); // ring jitter offset or shell position
 
-    const tiltA = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0.95, 0, 0.35));
-    const tiltB = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-0.55, 0, -0.5));
+    const tiltA = new Matrix4().makeRotationFromEuler(new Euler(0.95, 0, 0.35));
+    const tiltB = new Matrix4().makeRotationFromEuler(new Euler(-0.55, 0, -0.5));
 
-    const tmpColor = new THREE.Color();
+    const tmpColor = new Color();
     const GOLDEN = Math.PI * (3 - Math.sqrt(5));
     let shellIndex = 0;
     const shellCount = Math.floor(COUNT * 0.4);
@@ -385,7 +409,7 @@ export const GlobalScrollArtwork = ({
       }
     }
 
-    const tmpV = new THREE.Vector3();
+    const tmpV = new Vector3();
     const computeHome = (i: number, t: number) => {
       if (kind[i] === 2) {
         tmpV.set(local[i * 3], local[i * 3 + 1], local[i * 3 + 2]);
@@ -416,22 +440,22 @@ export const GlobalScrollArtwork = ({
       pos[i * 3 + 2] = home[i * 3 + 2] + (Math.random() - 0.5) * 4;
     }
 
-    const birdGeo = new THREE.InstancedBufferGeometry();
-    birdGeo.setAttribute('position', new THREE.BufferAttribute(createBirdVertices(), 3));
-    const offsetAttr = new THREE.InstancedBufferAttribute(pos, 3);
-    offsetAttr.setUsage(THREE.DynamicDrawUsage);
-    const dirAttr = new THREE.InstancedBufferAttribute(vel, 3);
-    dirAttr.setUsage(THREE.DynamicDrawUsage);
-    const fAttr = new THREE.InstancedBufferAttribute(F, 1);
-    fAttr.setUsage(THREE.DynamicDrawUsage);
+    const birdGeo = new InstancedBufferGeometry();
+    birdGeo.setAttribute('position', new BufferAttribute(createBirdVertices(), 3));
+    const offsetAttr = new InstancedBufferAttribute(pos, 3);
+    offsetAttr.setUsage(DynamicDrawUsage);
+    const dirAttr = new InstancedBufferAttribute(vel, 3);
+    dirAttr.setUsage(DynamicDrawUsage);
+    const fAttr = new InstancedBufferAttribute(F, 1);
+    fAttr.setUsage(DynamicDrawUsage);
     birdGeo.setAttribute('aOffset', offsetAttr);
     birdGeo.setAttribute('aDir', dirAttr);
     birdGeo.setAttribute('aF', fAttr);
-    birdGeo.setAttribute('aPhase', new THREE.InstancedBufferAttribute(phase, 1));
-    birdGeo.setAttribute('aColor', new THREE.InstancedBufferAttribute(colors, 3));
+    birdGeo.setAttribute('aPhase', new InstancedBufferAttribute(phase, 1));
+    birdGeo.setAttribute('aColor', new InstancedBufferAttribute(colors, 3));
     birdGeo.instanceCount = COUNT;
 
-    const birdMat = new THREE.ShaderMaterial({
+    const birdMat = new ShaderMaterial({
       uniforms: {
         uTime: timeUniform,
         uShardScale: { value: 0.075 },
@@ -442,19 +466,19 @@ export const GlobalScrollArtwork = ({
       fragmentShader: BIRD_FRAG,
       transparent: true,
       depthWrite: true,
-      side: THREE.DoubleSide,
+      side: DoubleSide,
     });
-    const birdMesh = new THREE.Mesh(birdGeo, birdMat);
+    const birdMesh = new Mesh(birdGeo, birdMat);
     birdMesh.frustumCulled = false;
     birdMesh.renderOrder = 2;
     scene.add(birdMesh);
 
     /* -------------------------------- pointer -------------------------------- */
     const pointer = { x: 0, y: 0, lastX: 0, lastY: 0, active: false, speed: 0 };
-    const raycaster = new THREE.Raycaster();
-    const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
-    const ndc = new THREE.Vector2();
-    const cursorWorld = new THREE.Vector3(999, 999, 0);
+    const raycaster = new Raycaster();
+    const plane = new Plane(new Vector3(0, 0, 1), 0);
+    const ndc = new Vector2();
+    const cursorWorld = new Vector3(999, 999, 0);
     let mxS = 0;
     let myS = 0;
     let hoverS = 0;
@@ -479,7 +503,7 @@ export const GlobalScrollArtwork = ({
     let t = 0;
     let bS = 0;
     let loaded = false;
-    const tmpDir = new THREE.Vector3();
+    const tmpDir = new Vector3();
 
     const tick = (now: number) => {
       rafId = 0;
@@ -802,7 +826,7 @@ export const GlobalScrollArtwork = ({
       renderer.dispose();
       if (canvas.parentNode === mount) mount.removeChild(canvas);
     };
-  }, [pinnedSectionRef, reducedMotion]);
+  }, [pinnedSectionRef, reducedMotion, failed]);
 
   if (reducedMotion) {
     return null;

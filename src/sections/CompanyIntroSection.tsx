@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useRef, useState } from 'react';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 interface StoryLine {
   text: string;
@@ -123,11 +124,7 @@ export const CompanyIntroSection = forwardRef<HTMLElement>((_, forwardedRef) => 
   const sceneRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [reducedMotion, setReducedMotion] = useState(() =>
-    typeof window !== 'undefined'
-      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      : false
-  );
+  const reducedMotion = usePrefersReducedMotion();
 
   const setRefs = (node: HTMLElement | null) => {
     wrapperRef.current = node;
@@ -137,14 +134,6 @@ export const CompanyIntroSection = forwardRef<HTMLElement>((_, forwardedRef) => 
       forwardedRef.current = node;
     }
   };
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReducedMotion(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
-  }, []);
 
   useEffect(() => {
     if (reducedMotion) return;

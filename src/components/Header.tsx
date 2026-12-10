@@ -227,43 +227,46 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   {!isAuthenticated ? (
                     <>
-                      <a
-                        href="#portal-signin"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          setAccountOpen(false);
-                        }}
+                      <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        Portal Preview (Coming Soon)
+                      </div>
+                      <button
+                        type="button"
+                        disabled
+                        aria-disabled="true"
                         role="menuitem"
-                        className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-blue-50/80 hover:text-blue-700"
+                        className="flex w-full cursor-not-allowed items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-400"
                       >
-                        <LogIn className="h-4 w-4 text-blue-600" />
-                        Sign In
-                      </a>
-                      <a
-                        href="#portal-register"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          setAccountOpen(false);
-                        }}
+                        <span className="flex items-center gap-2.5">
+                          <LogIn className="h-4 w-4 text-blue-400" />
+                          Sign In
+                        </span>
+                        <span className="text-[11px] text-slate-400">Preview</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled
+                        aria-disabled="true"
                         role="menuitem"
-                        className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-blue-50/80 hover:text-blue-700"
+                        className="flex w-full cursor-not-allowed items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-400"
                       >
-                        <UserPlus className="h-4 w-4 text-cyan-600" />
-                        Create Account
-                      </a>
+                        <span className="flex items-center gap-2.5">
+                          <UserPlus className="h-4 w-4 text-cyan-400" />
+                          Create Account
+                        </span>
+                        <span className="text-[11px] text-slate-400">Preview</span>
+                      </button>
                       <div className="my-1 h-px bg-slate-200/70" />
-                      <a
-                        href="#customer-portal"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          setAccountOpen(false);
-                        }}
+                      <button
+                        type="button"
+                        disabled
+                        aria-disabled="true"
                         role="menuitem"
-                        className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-blue-50/80 hover:text-blue-700"
+                        className="flex w-full cursor-not-allowed items-center justify-between rounded-xl px-3 py-2 text-sm font-medium text-slate-400"
                       >
                         <span>Customer Portal</span>
-                        <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
-                      </a>
+                        <ExternalLink className="h-3.5 w-3.5 text-slate-300" />
+                      </button>
                     </>
                   ) : (
                     <>
