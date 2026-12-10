@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, Send, Sparkles, X } from 'lucide-react';
+import { isApiConfigured } from '../config/env';
 import { DIVISIONS, type DivisionId } from '../data/homepage';
+import { platformApi } from '../lib/platformApi';
 
 interface ProjectInquiryModalProps {
   isOpen: boolean;
@@ -33,6 +35,9 @@ const InquiryDialogBody: React.FC<InquiryDialogBodyProps> = ({
     initialService ? `I’m interested in ${initialService}. ` : ''
   );
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [storedLive, setStoredLive] = useState(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -49,9 +54,34 @@ const InquiryDialogBody: React.FC<InquiryDialogBodyProps> = ({
     };
   }, [onClose]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setSubmitError('');
+
+    if (!isApiConfigured()) {
+      setStoredLive(false);
+      setSubmitted(true);
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await platformApi.submitInquiry({
+        name,
+        email,
+        divisionSlug: initialMode === 'project' ? division : undefined,
+        serviceTitle: initialService,
+        summary,
+      });
+      setStoredLive(true);
+      setSubmitted(true);
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error ? err.message : 'Unable to submit inquiry.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -190,12 +220,27 @@ const InquiryDialogBody: React.FC<InquiryDialogBodyProps> = ({
                 />
               </div>
 
+              {submitError && (
+                <p className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
+                  {submitError}
+                </p>
+              )}
+
               <button
                 type="submit"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-amrix px-6 py-3 text-[15px] font-semibold text-white shadow-lg shadow-blue-600/20 transition-all hover:shadow-blue-600/30"
+                disabled={submitting}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-amrix px-6 py-3 text-[15px] font-semibold text-white shadow-lg shadow-blue-600/20 transition-all hover:shadow-blue-600/30 disabled:opacity-60"
               >
                 <Send className="h-4 w-4" />
-                {initialMode === 'project' ? 'Preview Inquiry' : 'Prepare Message'}
+                {submitting
+                  ? 'Sending…'
+                  : isApiConfigured()
+                    ? initialMode === 'project'
+                      ? 'Submit Inquiry'
+                      : 'Send Message'
+                    : initialMode === 'project'
+                      ? 'Preview Inquiry'
+                      : 'Prepare Message'}
               </button>
             </form>
           </>
@@ -205,12 +250,16 @@ const InquiryDialogBody: React.FC<InquiryDialogBodyProps> = ({
               <CheckCircle2 className="h-8 w-8" />
             </div>
             <h3 className="mt-4 font-display text-2xl font-bold text-slate-900">
-              {initialMode === 'project' ? 'Inquiry Preview' : 'Message Preview'}
+              {storedLive
+                ? 'Inquiry Received'
+                : initialMode === 'project'
+                  ? 'Inquiry Preview'
+                  : 'Message Preview'}
             </h3>
             <p className="mt-2 text-sm text-slate-600">
-              Thank you, {name || 'there'}. This is a preview only—your details
-              have not been sent or stored. The form must be connected to the
-              AMRIX Tech backend before live submissions can be accepted.
+              {storedLive
+                ? `Thank you, ${name || 'there'}. Your inquiry has been received by AMRIX Tech.`
+                : `Thank you, ${name || 'there'}. This is a preview only—your details have not been sent or stored. The form must be connected to the AMRIX Tech backend before live submissions can be accepted.`}
             </p>
             <button
               type="button"

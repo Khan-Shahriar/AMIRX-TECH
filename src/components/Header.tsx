@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ChevronDown,
@@ -21,6 +22,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { BrandMark } from './BrandMark';
+import { useAuth } from '../context/authContextValue';
 import { DIVISIONS, type DivisionId } from '../data/homepage';
 
 interface HeaderProps {
@@ -45,8 +47,8 @@ export const Header: React.FC<HeaderProps> = ({
   const [accountOpen, setAccountOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileDivisionsOpen, setMobileDivisionsOpen] = useState(false);
-  // Reflects actual authentication status (defaults to unauthenticated public visitor)
-  const [isAuthenticated] = useState(false);
+  const { user, logout } = useAuth();
+  const isAuthenticated = Boolean(user);
 
   const divisionsRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
@@ -227,66 +229,62 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   {!isAuthenticated ? (
                     <>
-                      <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                        Portal Preview (Coming Soon)
-                      </div>
-                      <button
-                        type="button"
-                        disabled
-                        aria-disabled="true"
+                      <Link
+                        to="/login"
+                        onClick={() => setAccountOpen(false)}
                         role="menuitem"
-                        className="flex w-full cursor-not-allowed items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-400"
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-blue-50/80 hover:text-blue-700"
                       >
-                        <span className="flex items-center gap-2.5">
-                          <LogIn className="h-4 w-4 text-blue-400" />
-                          Sign In
-                        </span>
-                        <span className="text-[11px] text-slate-400">Preview</span>
-                      </button>
-                      <button
-                        type="button"
-                        disabled
-                        aria-disabled="true"
+                        <LogIn className="h-4 w-4 text-blue-600" />
+                        Sign In
+                      </Link>
+                      <Link
+                        to="/register"
+                        onClick={() => setAccountOpen(false)}
                         role="menuitem"
-                        className="flex w-full cursor-not-allowed items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-400"
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-blue-50/80 hover:text-blue-700"
                       >
-                        <span className="flex items-center gap-2.5">
-                          <UserPlus className="h-4 w-4 text-cyan-400" />
-                          Create Account
-                        </span>
-                        <span className="text-[11px] text-slate-400">Preview</span>
-                      </button>
+                        <UserPlus className="h-4 w-4 text-cyan-600" />
+                        Create Account
+                      </Link>
                       <div className="my-1 h-px bg-slate-200/70" />
-                      <button
-                        type="button"
-                        disabled
-                        aria-disabled="true"
+                      <Link
+                        to="/portal"
+                        onClick={() => setAccountOpen(false)}
                         role="menuitem"
-                        className="flex w-full cursor-not-allowed items-center justify-between rounded-xl px-3 py-2 text-sm font-medium text-slate-400"
+                        className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-blue-50/80 hover:text-blue-700"
                       >
                         <span>Customer Portal</span>
-                        <ExternalLink className="h-3.5 w-3.5 text-slate-300" />
-                      </button>
+                        <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
+                      </Link>
                     </>
                   ) : (
                     <>
-                      <a href="#dashboard" role="menuitem" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-blue-50/80">
+                      <Link to="/portal" onClick={() => setAccountOpen(false)} role="menuitem" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-blue-50/80">
                         <LayoutDashboard className="h-4 w-4 text-blue-600" /> My Dashboard
-                      </a>
-                      <a href="#my-projects" role="menuitem" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-blue-50/80">
+                      </Link>
+                      <Link to="/portal" onClick={() => setAccountOpen(false)} role="menuitem" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-blue-50/80">
                         <FolderKanban className="h-4 w-4 text-cyan-600" /> My Projects
-                      </a>
-                      <a href="#my-products" role="menuitem" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-blue-50/80">
+                      </Link>
+                      <Link to="/portal" onClick={() => setAccountOpen(false)} role="menuitem" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-blue-50/80">
                         <Package className="h-4 w-4 text-violet-600" /> My Products
-                      </a>
-                      <a href="#support" role="menuitem" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-blue-50/80">
+                      </Link>
+                      <Link to="/portal" onClick={() => setAccountOpen(false)} role="menuitem" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-blue-50/80">
                         <LifeBuoy className="h-4 w-4 text-blue-600" /> Support Center
-                      </a>
-                      <a href="#settings" role="menuitem" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-blue-50/80">
+                      </Link>
+                      <Link to="/portal" onClick={() => setAccountOpen(false)} role="menuitem" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-blue-50/80">
                         <Settings className="h-4 w-4 text-slate-500" /> Account Settings
-                      </a>
+                      </Link>
                       <div className="my-1 h-px bg-slate-200/70" />
-                      <button type="button" role="menuitem" className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium text-rose-600 hover:bg-rose-50/80">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setAccountOpen(false);
+                          void logout();
+                        }}
+                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium text-rose-600 hover:bg-rose-50/80"
+                      >
                         <LogOut className="h-4 w-4" /> Sign Out
                       </button>
                     </>

@@ -88,14 +88,12 @@ Currently, the Project Inquiry modal and Header account menu options operate as 
 
 ## Current Project Status
 
-- **Completed Phase:** Phase 1 — Frontend Stabilization & Foundation
-- **Next Phase:** Phase 2 — Complete Application Architecture & Technical Design (awaiting approval)
-- **Production Deployment:** Live on Vercel at [https://www.amrixtech.com](https://www.amrixtech.com) (`amrixtech.com` redirects to `www.amrixtech.com`)
-- **Implemented in Phase 1:**
-  - Root and 3D-layer React `ErrorBoundary` isolation (`src/components/ErrorBoundary.tsx`).
-  - Accessibility improvements: skip-to-content link, `#main-content` landmark, modal initial focus & focus restoration (`ProjectInquiryModal.tsx`), and `aria-controls` on mobile navigation drawer (`Header.tsx`).
-  - Dependency-free route contract preparation (`src/config/routes.ts`) for upcoming Public Website, Customer Portal, and Admin Dashboard separation.
-- **Validation Baseline:** `npm run lint` (0 warnings, 0 errors), `npm run typecheck` (`tsc -b`), and `npm run build` (`vite build`) pass.
-- **Remaining Work:**
-  - Automated browser/responsive verification across `1440×900`, `768×1024`, `390×844`, and `320×640` viewports (and `prefers-reduced-motion` runtime check).
-  - Phase 2 architectural blueprint covering backend, database, auth, storage, and multi-experience separation.
+- **Completed Phases:** Phases 0–15 core implementation across Frontend & Backend
+  - **Frontend (`src/`):** Preserved approved homepage (`/`), lazy-loaded secondary public pages (`/about`, `/divisions`, `/services`, `/products`, `/insights`, `/privacy`, `/terms`), Auth pages (`/login`, `/register`), protected Customer Portal (`/portal/*`), and RBAC-guarded Admin Dashboard (`/admin/*`).
+  - **Backend (`backend/`):** Independent NestJS + Fastify + TypeScript REST API (`/api/v1/*`) with Prisma PostgreSQL schema (`backend/prisma/schema.prisma`), seed script, `scrypt` + JWT/HttpOnly cookie Auth & 7-role RBAC, CMS, Inquiries & Quotations, Projects, Sandbox Commerce + HMAC webhooks, Licensing & signed downloads, Support Tickets, Notifications, and Admin overview/audit endpoints.
+  - **CI & Verification:** `.github/workflows/ci.yml` validates both Frontend (`lint`, `typecheck`, `build`) and Backend (`prisma generate`, `typecheck`, `test`, `build`).
+- **Production Deployment:** Public frontend live on Vercel at [https://www.amrixtech.com](https://www.amrixtech.com) (`amrixtech.com` redirects to `www.amrixtech.com`).
+- **Remaining Operational / Approval Items (Phases 16–18):**
+  - Provisioning managed PostgreSQL, private object storage (S3/R2), transactional email keys, and backend hosting (`backend/.env`).
+  - Automated multi-viewport browser verification (`1440×900`, `768×1024`, `390×844`, `320×640`).
+  - Explicit approval before enabling live payment processing or changing production DNS/Vercel settings.
