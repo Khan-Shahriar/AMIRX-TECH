@@ -21,12 +21,14 @@ This repository contains the public-facing AMRIX Tech company homepage built wit
 src/
 ├── components/
 │   ├── BrandMark.tsx             # AMRIX Tech geometric logo & wordmark
+│   ├── ErrorBoundary.tsx         # Root and WebGL-isolating React ErrorBoundary
 │   ├── GlobalScrollArtwork.tsx   # Lazy-loaded 3D WebGL hero & scroll-to-birds artwork
 │   ├── Header.tsx                # Sticky glass header, divisions dropdown, preview account menu
 │   ├── LiquidGlassArtwork.tsx    # Liquid-glass 3D artwork for Final CTA
 │   └── ProjectInquiryModal.tsx   # Project inquiry & contact preview modal
 ├── config/
-│   └── env.ts                    # Typed public environment configuration
+│   ├── env.ts                    # Typed public environment configuration
+│   └── routes.ts                 # Canonical route map for multi-experience expansion
 ├── data/
 │   └── homepage.ts               # Divisions, services, values, process, and insight categories
 ├── hooks/
@@ -86,11 +88,14 @@ Currently, the Project Inquiry modal and Header account menu options operate as 
 
 ## Current Project Status
 
-- **Completed Phase:** Phase 0 — Project Audit & Development Baseline
-- **Next Phase:** Phase 1 — Frontend Stabilization & Foundation (awaiting approval)
+- **Completed Phase:** Phase 1 — Frontend Stabilization & Foundation
+- **Next Phase:** Phase 2 — Complete Application Architecture & Technical Design (awaiting approval)
 - **Production Deployment:** Live on Vercel at [https://www.amrixtech.com](https://www.amrixtech.com) (`amrixtech.com` redirects to `www.amrixtech.com`)
+- **Implemented in Phase 1:**
+  - Root and 3D-layer React `ErrorBoundary` isolation (`src/components/ErrorBoundary.tsx`).
+  - Accessibility improvements: skip-to-content link, `#main-content` landmark, modal initial focus & focus restoration (`ProjectInquiryModal.tsx`), and `aria-controls` on mobile navigation drawer (`Header.tsx`).
+  - Dependency-free route contract preparation (`src/config/routes.ts`) for upcoming Public Website, Customer Portal, and Admin Dashboard separation.
 - **Validation Baseline:** `npm run lint` (0 warnings, 0 errors), `npm run typecheck` (`tsc -b`), and `npm run build` (`vite build`) pass.
 - **Remaining Work:**
   - Automated browser/responsive verification across `1440×900`, `768×1024`, `390×844`, and `320×640` viewports (and `prefers-reduced-motion` runtime check).
-  - Evaluating `three-vendor` (`530.27 kB` raw / `131.62 kB` gzipped) optimization or runtime strategy, plus adding a frontend test framework in Phase 1.
-  - Enabling GitHub branch protection and required CI status checks on `main`.
+  - Phase 2 architectural blueprint covering backend, database, auth, storage, and multi-experience separation.

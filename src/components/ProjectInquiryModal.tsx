@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, Send, Sparkles, X } from 'lucide-react';
 import { DIVISIONS, type DivisionId } from '../data/homepage';
@@ -33,13 +33,20 @@ const InquiryDialogBody: React.FC<InquiryDialogBodyProps> = ({
     initialService ? `I’m interested in ${initialService}. ` : ''
   );
   const [submitted, setSubmitted] = useState(false);
+  const nameInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    nameInputRef.current?.focus();
+
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     document.addEventListener('keydown', handleEsc);
-    return () => document.removeEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('keydown', handleEsc);
+      previouslyFocused?.focus();
+    };
   }, [onClose]);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -109,6 +116,7 @@ const InquiryDialogBody: React.FC<InquiryDialogBodyProps> = ({
                   Your Name
                 </label>
                 <input
+                  ref={nameInputRef}
                   id="inquiry-name"
                   type="text"
                   required

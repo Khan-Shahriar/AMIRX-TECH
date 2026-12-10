@@ -1,5 +1,6 @@
 import { lazy, Suspense, useRef, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
 import { ProjectInquiryModal } from './components/ProjectInquiryModal';
 import { type DivisionId, type ServiceShowcaseItem } from './data/homepage';
@@ -56,17 +57,26 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#F8FBFF] text-slate-900">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-blue-700 focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
+
         <Header
           onOpenProjectModal={openProjectModal}
           onSelectDivision={setSelectedDivisionId}
         />
 
-        <main>
+        <main id="main-content">
           {/* Single continuous global artwork across Hero and pinned Company Introduction */}
           {!reducedMotion && (
-            <Suspense fallback={null}>
-              <GlobalScrollArtwork pinnedSectionRef={pinnedSectionRef} />
-            </Suspense>
+            <ErrorBoundary fallback={null}>
+              <Suspense fallback={null}>
+                <GlobalScrollArtwork pinnedSectionRef={pinnedSectionRef} />
+              </Suspense>
+            </ErrorBoundary>
           )}
 
           {/* 1. Hero Section */}
