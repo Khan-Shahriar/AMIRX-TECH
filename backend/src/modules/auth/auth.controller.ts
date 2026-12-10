@@ -1,10 +1,14 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
+  Param,
+  Patch,
   Post,
+  Query,
   Req,
   Res,
 } from '@nestjs/common';
@@ -18,6 +22,7 @@ import {
   LoginDto,
   RegisterDto,
   ResetPasswordDto,
+  UpdateProfileDto,
   VerifyEmailDto,
 } from './auth.dto';
 import { AuthService } from './auth.service';
@@ -28,6 +33,28 @@ export class AuthController {
   private readonly env = loadEnv();
 
   constructor(private readonly auth: AuthService) {}
+
+  private setAuthCookies(
+    reply: FastifyReply,
+    accessToken: string,
+    refreshToken: string
+  ) {
+    const isProd = this.env.NODE_ENV === 'production';
+    void reply.setCookie(this.env.AUTH_COOKIE_NAME, accessToken, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: isProd,
+      path: '/',
+      maxAge: this.env.AUTH_ACCESS_TTL_SECONDS,
+    });
+    void reply.setCookie(this.env.AUTH_REFRESH_COOKIE_NAME, refreshToken, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: isProd,
+      path: '/api/v1/auth',
+      maxAge: this.env.AUTH_TOKEN_TTL_SECONDS,
+    });
+  }
 
   @Public()
   @Post('register')
@@ -47,28 +74,65 @@ export class AuthController {
       ip: req.ip,
       userAgent: req.headers['user-agent'],
     });
+    this.setAuthCookies(reply, result.accessToken, result.refreshToken);
+    return { user: result.user };
+  }
 
-    void reply.setCookie(this.env.AUTH_COOKIE_NAME, result.accessToken, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: this.env.NODE_ENV === 'production',
-      path: '/',
-      maxAge: this.env.AUTH_TOKEN_TTL_SECONDS,
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  @Post('refresh')
+  async refresh(
+    @Req() req: FastifyRequest & { cookies?: Record<string, string | undefined> },
+    @Res({ passthrough: true }) reply: FastifyReply
+  ) {
+    const rawRefresh = req.cookies?.[this.env.AUTH_REFRESH_COOKIE_NAME];
+    const result = await this.auth.rotateRefreshToken(rawRefresh, {
+      ip: req.ip,
+      userAgent: req.headers['user-agent'],
     });
-
+    this.setAuthCookies(reply, result.accessToken, result.refreshToken);
     return { user: result.user };
   }
 
   @HttpCode(HttpStatus.OK)
   @Post('logout')
-  logout(@Res({ passthrough: true }) reply: FastifyReply) {
+  async logout(
+    @Req() req: FastifyRequest & { cookies?: Record<string, string | undefined> },
+    @Res({ passthrough: true }) reply: FastifyReply
+  ) {
+    const rawRefresh = req.cookies?.[this.env.AUTH_REFRESH_COOKIE_NAME];
+    await this.auth.logout(rawRefresh);
     void reply.clearCookie(this.env.AUTH_COOKIE_NAME, { path: '/' });
+    void reply.clearCookie(this.env.AUTH_REFRESH_COOKIE_NAME, {
+      path: '/api/v1/auth',
+    });
     return { loggedOut: true };
   }
 
   @Get('me')
   me(@CurrentUser() user: AuthenticatedUser) {
     return { user };
+  }
+
+  @Patch('profile')
+  updateProfile(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: UpdateProfileDto
+  ) {
+    return this.auth.updateProfile(user.id, dto);
+  }
+
+  @Get('sessions')
+  listSessions(@CurrentUser() user: AuthenticatedUser) {
+    return this.auth.listSessions(user.id);
+  }
+
+  @Delete('sessions/:id')
+  revokeSession(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') sessionId: string
+  ) {
+    return this.auth.revokeSession(user.id, sessionId);
   }
 
   @Public()
@@ -100,5 +164,47 @@ export class AuthController {
       google: Boolean(this.env.GOOGLE_CLIENT_ID),
       apple: Boolean(this.env.APPLE_CLIENT_ID),
     };
+  }
+
+  @Public()
+  @Get('oauth/google')
+  googleRedirect(@Res() reply: FastifyReply) {
+    return reply.redirect(this.auth.getGoogleAuthUrl());
+  }
+
+  @Public()
+  @Get('oauth/google/callback')
+  async googleCallback(
+    @Query('code') code: string,
+    @Req() req: FastifyRequest,
+    @Res() reply: FastifyReply
+  ) {
+    const result = await this.auth.handleGoogleCallback(code, {
+      ip: req.ip,
+      userAgent: req.headers['user-agent'],
+    });
+    this.setAuthCookies(reply, result.accessToken, result.refreshToken);
+    return reply.redirect(`${this.env.FRONTEND_URL}/portal`);
+  }
+
+  @Public()
+  @Get('oauth/apple')
+  appleRedirect(@Res() reply: FastifyReply) {
+    return reply.redirect(this.auth.getAppleAuthUrl());
+  }
+
+  @Public()
+  @Post('oauth/apple/callback')
+  async appleCallback(
+    @Body('id_token') idToken: string | undefined,
+    @Req() req: FastifyRequest,
+    @Res() reply: FastifyReply
+  ) {
+    const result = await this.auth.handleAppleCallback(idToken, {
+      ip: req.ip,
+      userAgent: req.headers['user-agent'],
+    });
+    this.setAuthCookies(reply, result.accessToken, result.refreshToken);
+    return reply.redirect(`${this.env.FRONTEND_URL}/portal`);
   }
 }

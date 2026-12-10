@@ -1,46 +1,92 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  FileText,
   FolderKanban,
   KeyRound,
   LayoutDashboard,
   LifeBuoy,
   LogOut,
+  Receipt,
+  Settings,
 } from 'lucide-react';
 import { BrandMark } from '../components/BrandMark';
 import { useAuth } from '../context/authContextValue';
 import {
   platformApi,
+  type InquiryRecord,
   type LicenseSummary,
+  type OrderSummary,
   type ProjectSummary,
+  type SessionRecord,
   type SupportTicketSummary,
 } from '../lib/platformApi';
 
-type PortalTab = 'overview' | 'projects' | 'licenses' | 'support';
+type PortalTab =
+  | 'overview'
+  | 'inquiries'
+  | 'projects'
+  | 'licenses'
+  | 'orders'
+  | 'support'
+  | 'settings';
 
 export const PortalPage: React.FC = () => {
   const { user, logout } = useAuth();
   const [tab, setTab] = useState<PortalTab>('overview');
+  const [inquiries, setInquiries] = useState<InquiryRecord[]>([]);
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
   const [tickets, setTickets] = useState<SupportTicketSummary[]>([]);
   const [licenses, setLicenses] = useState<LicenseSummary[]>([]);
+  const [orders, setOrders] = useState<OrderSummary[]>([]);
+  const [sessions, setSessions] = useState<SessionRecord[]>([]);
+  const [ticketSubject, setTicketSubject] = useState('');
+  const [ticketCategory, setTicketCategory] = useState('General');
+  const [ticketMessage, setTicketMessage] = useState('');
+  const [feedback, setFeedback] = useState('');
 
-  useEffect(() => {
-    let active = true;
+  const loadPortalData = () => {
     Promise.allSettled([
+      platformApi.listMyInquiries(),
       platformApi.listMyProjects(),
       platformApi.listMyTickets(),
       platformApi.listMyLicenses(),
-    ]).then(([pRes, tRes, lRes]) => {
-      if (!active) return;
+      platformApi.listMyOrders(),
+      platformApi.listSessions(),
+    ]).then(([iRes, pRes, tRes, lRes, oRes, sRes]) => {
+      if (iRes.status === 'fulfilled') setInquiries(iRes.value.data);
       if (pRes.status === 'fulfilled') setProjects(pRes.value.data);
       if (tRes.status === 'fulfilled') setTickets(tRes.value.data);
       if (lRes.status === 'fulfilled') setLicenses(lRes.value.data);
+      if (oRes.status === 'fulfilled') setOrders(oRes.value.data);
+      if (sRes.status === 'fulfilled') setSessions(sRes.value.data);
     });
-    return () => {
-      active = false;
-    };
+  };
+
+  useEffect(() => {
+    loadPortalData();
   }, []);
+
+  const handleCreateTicket = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFeedback('');
+    try {
+      await platformApi.createTicket({
+        subject: ticketSubject,
+        category: ticketCategory,
+        priority: 'MEDIUM',
+        message: ticketMessage,
+      });
+      setTicketSubject('');
+      setTicketMessage('');
+      setFeedback('Support ticket created.');
+      loadPortalData();
+    } catch (err) {
+      setFeedback(
+        err instanceof Error ? err.message : 'Unable to create ticket.'
+      );
+    }
+  };
 
   const isAdmin =
     user?.roles.includes('administrator') ||
@@ -81,9 +127,12 @@ export const PortalPage: React.FC = () => {
         <aside className="lg:col-span-3 space-y-2">
           {[
             { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
+            { id: 'inquiries', label: 'Inquiries & Quotes', icon: FileText },
             { id: 'projects', label: 'My Projects', icon: FolderKanban },
             { id: 'licenses', label: 'Licenses & Downloads', icon: KeyRound },
+            { id: 'orders', label: 'Orders & Invoices', icon: Receipt },
             { id: 'support', label: 'Support Center', icon: LifeBuoy },
+            { id: 'settings', label: 'Account & Sessions', icon: Settings },
           ].map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
@@ -107,31 +156,77 @@ export const PortalPage: React.FC = () => {
 
         <main className="lg:col-span-9">
           {tab === 'overview' && (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-              <div className="liquid-glass rounded-3xl p-6">
-                <p className="text-xs font-semibold uppercase text-slate-500">
-                  Active Projects
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-4">
+              {[
+                { label: 'Inquiries', value: inquiries.length },
+                { label: 'Active Projects', value: projects.length },
+                { label: 'Licenses', value: licenses.length },
+                { label: 'Support Tickets', value: tickets.length },
+              ].map((stat) => (
+                <div key={stat.label} className="liquid-glass rounded-3xl p-6">
+                  <p className="text-xs font-semibold uppercase text-slate-500">
+                    {stat.label}
+                  </p>
+                  <p className="mt-2 font-display text-3xl font-bold text-slate-900">
+                    {stat.value}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {tab === 'inquiries' && (
+            <div className="liquid-glass rounded-3xl p-8">
+              <h2 className="font-display text-2xl font-bold text-slate-900">
+                Inquiries &amp; Quotations
+              </h2>
+              {inquiries.length === 0 ? (
+                <p className="mt-3 text-sm text-slate-600">
+                  No project inquiries submitted under your account yet.
                 </p>
-                <p className="mt-2 font-display text-3xl font-bold text-slate-900">
-                  {projects.length}
-                </p>
-              </div>
-              <div className="liquid-glass rounded-3xl p-6">
-                <p className="text-xs font-semibold uppercase text-slate-500">
-                  Software Licenses
-                </p>
-                <p className="mt-2 font-display text-3xl font-bold text-slate-900">
-                  {licenses.length}
-                </p>
-              </div>
-              <div className="liquid-glass rounded-3xl p-6">
-                <p className="text-xs font-semibold uppercase text-slate-500">
-                  Support Tickets
-                </p>
-                <p className="mt-2 font-display text-3xl font-bold text-slate-900">
-                  {tickets.length}
-                </p>
-              </div>
+              ) : (
+                <div className="mt-6 space-y-4">
+                  {inquiries.map((inq) => (
+                    <div
+                      key={inq.id}
+                      className="rounded-2xl border border-blue-100 bg-white/80 p-5"
+                    >
+                      <div className="flex items-center justify-between">
+                        <p className="font-display font-bold text-slate-900">
+                          {inq.serviceTitle || inq.divisionSlug || 'Project Inquiry'}
+                        </p>
+                        <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                          {inq.status}
+                        </span>
+                      </div>
+                      <p className="mt-2 text-sm text-slate-600">{inq.summary}</p>
+                      {inq.quotations.map((q) => (
+                        <div
+                          key={q.id}
+                          className="mt-3 flex items-center justify-between rounded-xl bg-blue-50/70 p-3 text-xs"
+                        >
+                          <span>
+                            Quote: ${(q.amountCents / 100).toFixed(2)} {q.currency} ({q.status})
+                          </span>
+                          {q.status === 'SENT' && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void platformApi
+                                  .acceptQuotation(q.id)
+                                  .then(() => loadPortalData())
+                              }
+                              className="rounded-full bg-blue-600 px-3 py-1 font-semibold text-white"
+                            >
+                              Accept Quotation
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -199,33 +294,153 @@ export const PortalPage: React.FC = () => {
             </div>
           )}
 
-          {tab === 'support' && (
+          {tab === 'orders' && (
             <div className="liquid-glass rounded-3xl p-8">
               <h2 className="font-display text-2xl font-bold text-slate-900">
-                Support Center
+                Orders &amp; Invoices
               </h2>
-              {tickets.length === 0 ? (
-                <p className="mt-3 text-sm text-slate-600">
-                  No support tickets opened yet.
-                </p>
+              {orders.length === 0 ? (
+                <p className="mt-3 text-sm text-slate-600">No orders yet.</p>
               ) : (
                 <div className="mt-6 space-y-3">
-                  {tickets.map((t) => (
+                  {orders.map((o) => (
                     <div
-                      key={t.id}
-                      className="flex items-center justify-between rounded-2xl border border-blue-100 bg-white/80 p-4"
+                      key={o.id}
+                      className="flex items-center justify-between rounded-2xl border border-blue-100 bg-white/80 p-4 text-sm"
                     >
                       <div>
-                        <p className="font-display font-bold text-slate-900">
-                          {t.subject}
+                        <p className="font-semibold text-slate-900">
+                          ${(o.totalCents / 100).toFixed(2)} {o.currency}
                         </p>
                         <p className="text-xs text-slate-500">
-                          {t.category} · {t.priority}
+                          {o.invoice?.invoiceNumber ?? o.id}
                         </p>
                       </div>
                       <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-                        {t.status}
+                        {o.status}
                       </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {tab === 'support' && (
+            <div className="space-y-6">
+              <div className="liquid-glass rounded-3xl p-8">
+                <h2 className="font-display text-2xl font-bold text-slate-900">
+                  Open Support Ticket
+                </h2>
+                <form onSubmit={handleCreateTicket} className="mt-4 space-y-3">
+                  <input
+                    type="text"
+                    required
+                    placeholder="Subject"
+                    value={ticketSubject}
+                    onChange={(e) => setTicketSubject(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm"
+                  />
+                  <select
+                    value={ticketCategory}
+                    onChange={(e) => setTicketCategory(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm"
+                  >
+                    <option value="General">General</option>
+                    <option value="Technical">Technical</option>
+                    <option value="Billing">Billing</option>
+                  </select>
+                  <textarea
+                    rows={3}
+                    required
+                    placeholder="Describe your issue..."
+                    value={ticketMessage}
+                    onChange={(e) => setTicketMessage(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm"
+                  />
+                  <button
+                    type="submit"
+                    className="rounded-full bg-gradient-amrix px-5 py-2 text-sm font-semibold text-white"
+                  >
+                    Submit Ticket
+                  </button>
+                  {feedback && (
+                    <p className="text-xs font-medium text-blue-700">
+                      {feedback}
+                    </p>
+                  )}
+                </form>
+              </div>
+
+              <div className="liquid-glass rounded-3xl p-8">
+                <h3 className="font-display text-xl font-bold text-slate-900">
+                  My Tickets
+                </h3>
+                {tickets.length === 0 ? (
+                  <p className="mt-3 text-sm text-slate-600">
+                    No support tickets opened yet.
+                  </p>
+                ) : (
+                  <div className="mt-4 space-y-3">
+                    {tickets.map((t) => (
+                      <div
+                        key={t.id}
+                        className="flex items-center justify-between rounded-2xl border border-blue-100 bg-white/80 p-4"
+                      >
+                        <div>
+                          <p className="font-display font-bold text-slate-900">
+                            {t.subject}
+                          </p>
+                          <p className="text-xs text-slate-500">
+                            {t.category} · {t.priority}
+                          </p>
+                        </div>
+                        <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                          {t.status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {tab === 'settings' && (
+            <div className="liquid-glass rounded-3xl p-8">
+              <h2 className="font-display text-2xl font-bold text-slate-900">
+                Active Sessions
+              </h2>
+              {sessions.length === 0 ? (
+                <p className="mt-3 text-sm text-slate-600">
+                  No active sessions returned by the API.
+                </p>
+              ) : (
+                <div className="mt-4 space-y-3">
+                  {sessions.map((s) => (
+                    <div
+                      key={s.id}
+                      className="flex items-center justify-between rounded-2xl border border-blue-100 bg-white/80 p-4 text-xs"
+                    >
+                      <div>
+                        <p className="font-semibold text-slate-900">
+                          {s.userAgent || 'Browser Session'}
+                        </p>
+                        <p className="text-slate-500">
+                          IP: {s.ipAddress || 'unknown'}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void platformApi
+                            .revokeSession(s.id)
+                            .then(() => loadPortalData())
+                        }
+                        className="rounded-full border border-rose-200 px-3 py-1 font-semibold text-rose-600 hover:bg-rose-50"
+                      >
+                        Revoke
+                      </button>
                     </div>
                   ))}
                 </div>

@@ -42,6 +42,12 @@ const ProductsPage = lazy(() =>
 const InsightsPage = lazy(() =>
   import('./pages/PublicPages').then((m) => ({ default: m.InsightsPage }))
 );
+const ContactPage = lazy(() =>
+  import('./pages/PublicPages').then((m) => ({ default: m.ContactPage }))
+);
+const FaqsPage = lazy(() =>
+  import('./pages/PublicPages').then((m) => ({ default: m.FaqsPage }))
+);
 const LegalPage = lazy(() =>
   import('./pages/PublicPages').then((m) => ({ default: m.LegalPage }))
 );
@@ -50,6 +56,15 @@ const LoginPage = lazy(() =>
 );
 const RegisterPage = lazy(() =>
   import('./pages/AuthPages').then((m) => ({ default: m.RegisterPage }))
+);
+const VerifyEmailPage = lazy(() =>
+  import('./pages/AuthPages').then((m) => ({ default: m.VerifyEmailPage }))
+);
+const ForgotPasswordPage = lazy(() =>
+  import('./pages/AuthPages').then((m) => ({ default: m.ForgotPasswordPage }))
+);
+const ResetPasswordPage = lazy(() =>
+  import('./pages/AuthPages').then((m) => ({ default: m.ResetPasswordPage }))
 );
 const PortalPage = lazy(() =>
   import('./pages/PortalPage').then((m) => ({ default: m.PortalPage }))
@@ -183,10 +198,17 @@ export function App() {
               <Route path="/services" element={<ServicesPage />} />
               <Route path="/products" element={<ProductsPage />} />
               <Route path="/insights" element={<InsightsPage />} />
+              <Route path="/contact" element={<ContactPage />} />
+              <Route path="/faqs" element={<FaqsPage />} />
               <Route path="/privacy" element={<LegalPage kind="privacy" />} />
               <Route path="/terms" element={<LegalPage kind="terms" />} />
+              <Route path="/cookies" element={<LegalPage kind="cookies" />} />
+              <Route path="/refund-policy" element={<LegalPage kind="refund" />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
+              <Route path="/verify-email" element={<VerifyEmailPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route
                 path="/portal/*"
                 element={

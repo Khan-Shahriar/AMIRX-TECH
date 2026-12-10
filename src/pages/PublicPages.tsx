@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Check } from 'lucide-react';
+import { ArrowLeft, Check, Send } from 'lucide-react';
 import { BrandMark } from '../components/BrandMark';
+import { isApiConfigured } from '../config/env';
 import { DIVISIONS, SERVICES_SHOWCASE, WHY_CHOOSE_ITEMS } from '../data/homepage';
+import { platformApi } from '../lib/platformApi';
 
 const PublicPageShell: React.FC<{
   eyebrow: string;
@@ -26,6 +28,9 @@ const PublicPageShell: React.FC<{
           </Link>
           <Link to="/services" className="hidden sm:inline hover:text-blue-700">
             Services
+          </Link>
+          <Link to="/contact" className="hidden sm:inline hover:text-blue-700">
+            Contact
           </Link>
           <Link to="/portal" className="rounded-full bg-gradient-amrix px-4 py-2 text-white">
             Customer Portal
@@ -150,14 +155,112 @@ export const InsightsPage: React.FC = () => (
   </PublicPageShell>
 );
 
-export const LegalPage: React.FC<{ kind: 'privacy' | 'terms' }> = ({ kind }) => (
+export const ContactPage: React.FC = () => {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [summary, setSummary] = useState('');
+  const [statusMessage, setStatusMessage] = useState('');
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isApiConfigured()) {
+      setStatusMessage(
+        'Preview mode: backend API (VITE_API_BASE_URL) is not connected yet.'
+      );
+      return;
+    }
+    try {
+      await platformApi.submitInquiry({ name, email, summary });
+      setStatusMessage('Thank you. Your message has been received.');
+      setName('');
+      setEmail('');
+      setSummary('');
+    } catch (err) {
+      setStatusMessage(
+        err instanceof Error ? err.message : 'Failed to send message.'
+      );
+    }
+  };
+
+  return (
+    <PublicPageShell
+      eyebrow="Contact"
+      title="Get in touch with AMRIX Tech."
+      subtitle="Share your inquiry or project requirements with our team."
+    >
+      <div className="liquid-glass max-w-2xl rounded-3xl p-8">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <input
+            type="text"
+            required
+            placeholder="Your Name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="w-full rounded-xl border border-slate-200 bg-white/90 px-4 py-2.5 text-sm"
+          />
+          <input
+            type="email"
+            required
+            placeholder="Email Address"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full rounded-xl border border-slate-200 bg-white/90 px-4 py-2.5 text-sm"
+          />
+          <textarea
+            rows={4}
+            required
+            placeholder="How can we help?"
+            value={summary}
+            onChange={(e) => setSummary(e.target.value)}
+            className="w-full rounded-xl border border-slate-200 bg-white/90 px-4 py-2.5 text-sm"
+          />
+          <button
+            type="submit"
+            className="inline-flex items-center gap-2 rounded-full bg-gradient-amrix px-6 py-3 text-sm font-semibold text-white"
+          >
+            <Send className="h-4 w-4" />
+            {isApiConfigured() ? 'Send Message' : 'Preview Message'}
+          </button>
+          {statusMessage && (
+            <p className="text-sm font-medium text-blue-700">{statusMessage}</p>
+          )}
+        </form>
+      </div>
+    </PublicPageShell>
+  );
+};
+
+export const FaqsPage: React.FC = () => (
+  <PublicPageShell
+    eyebrow="Resources"
+    title="Frequently Asked Questions"
+    subtitle="Published FAQs managed through the AMRIX Tech CMS will appear here."
+  >
+    <div className="liquid-glass max-w-2xl rounded-3xl p-8 text-sm text-slate-600">
+      No FAQs have been published yet.
+    </div>
+  </PublicPageShell>
+);
+
+const LEGAL_TITLES: Record<'privacy' | 'terms' | 'cookies' | 'refund', string> = {
+  privacy: 'Privacy Policy',
+  terms: 'Terms & Conditions',
+  cookies: 'Cookie Policy',
+  refund: 'Refund Policy',
+};
+
+export const LegalPage: React.FC<{
+  kind: 'privacy' | 'terms' | 'cookies' | 'refund';
+}> = ({ kind }) => (
   <PublicPageShell
     eyebrow="Legal"
-    title={kind === 'privacy' ? 'Privacy Policy' : 'Terms & Conditions'}
+    title={LEGAL_TITLES[kind]}
     subtitle="Official AMRIX Tech policy document placeholder pending legal review."
   >
     <div className="liquid-glass max-w-3xl rounded-3xl p-8 text-sm leading-relaxed text-slate-600">
-      This page is prepared for official AMRIX Tech {kind === 'privacy' ? 'privacy' : 'terms and conditions'} documentation prior to public commercial transactions.
+      This page is prepared for official AMRIX Tech{' '}
+      {LEGAL_TITLES[kind].toLowerCase()} documentation prior to live commercial
+      operations.
     </div>
   </PublicPageShell>
 );

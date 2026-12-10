@@ -86,14 +86,14 @@ This repository covers **only the Public Company Website**. Future phases will s
 
 Currently, the Project Inquiry modal and Header account menu options operate as **non-functional UI previews** until the backend API is connected.
 
-## Current Project Status
+## Current Project Status (18-Phase Roadmap: Phase 0–17)
 
-- **Completed Phases:** Phases 0–15 core implementation across Frontend & Backend
-  - **Frontend (`src/`):** Preserved approved homepage (`/`), lazy-loaded secondary public pages (`/about`, `/divisions`, `/services`, `/products`, `/insights`, `/privacy`, `/terms`), Auth pages (`/login`, `/register`), protected Customer Portal (`/portal/*`), and RBAC-guarded Admin Dashboard (`/admin/*`).
-  - **Backend (`backend/`):** Independent NestJS + Fastify + TypeScript REST API (`/api/v1/*`) with Prisma PostgreSQL schema (`backend/prisma/schema.prisma`), seed script, `scrypt` + JWT/HttpOnly cookie Auth & 7-role RBAC, CMS, Inquiries & Quotations, Projects, Sandbox Commerce + HMAC webhooks, Licensing & signed downloads, Support Tickets, Notifications, and Admin overview/audit endpoints.
-  - **CI & Verification:** `.github/workflows/ci.yml` validates both Frontend (`lint`, `typecheck`, `build`) and Backend (`prisma generate`, `typecheck`, `test`, `build`).
-- **Production Deployment:** Public frontend live on Vercel at [https://www.amrixtech.com](https://www.amrixtech.com) (`amrixtech.com` redirects to `www.amrixtech.com`).
-- **Remaining Operational / Approval Items (Phases 16–18):**
-  - Provisioning managed PostgreSQL, private object storage (S3/R2), transactional email keys, and backend hosting (`backend/.env`).
-  - Automated multi-viewport browser verification (`1440×900`, `768×1024`, `390×844`, `320×640`).
-  - Explicit approval before enabling live payment processing or changing production DNS/Vercel settings.
+- **Frontend Deployment:** Public frontend is **READY** on Vercel at [https://www.amrixtech.com](https://www.amrixtech.com) (`amrixtech.com` redirects to `www.amrixtech.com`).
+- **Implemented Code Foundation (Phases 0–15 code-level groundwork):**
+  - **Frontend (`src/`):** Preserved approved homepage (`/`), lazy-loaded public pages (`/about`, `/divisions`, `/services`, `/products`, `/insights`, `/contact`, `/faqs`, `/privacy`, `/terms`, `/cookies`, `/refund-policy`), Auth pages (`/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password`), protected Customer Portal (`/portal/*`), and RBAC-guarded Admin Dashboard (`/admin/*`).
+  - **Backend (`backend/`):** Independent NestJS + Fastify + TypeScript REST API (`/api/v1/*`) with Prisma PostgreSQL schema & initial SQL migration (`backend/prisma/migrations/20261210000000_init`), seed script, `scrypt` + JWT `HttpOnly` cookie Auth with `emailVerified` enforcement, refresh-token rotation (`/auth/refresh`), session management (`/auth/sessions`), Google & Apple OAuth callbacks, `EmailService` (Resend HTTP + sandbox log fallback), 7-role RBAC, CMS, Inquiries & Quotations, Projects, Sandbox Commerce + HMAC webhooks, Licensing & signed downloads, Support Tickets, Notifications, and Admin overview/audit endpoints.
+  - **CI & Verification:** `.github/workflows/ci.yml` validates Frontend (`lint`, `typecheck`, `build`) and Backend (`prisma generate`, `typecheck`, `test`, `build`).
+- **Pending Operational & Production Launch Items (Phases 16–17):**
+  - Provisioning live managed PostgreSQL (and running `prisma migrate deploy` + `seed`), backend hosting, private object storage (R2/S3), Redis/queues if needed, Resend/email API key, and Google/Apple OAuth credentials.
+  - Live payment provider selection & activation (currently `PAYMENT_MODE=sandbox`).
+  - Full end-to-end integration tests, multi-viewport browser QA (`1440×900`, `768×1024`, `390×844`, `320×640`), security penetration testing, and backup restore verification.

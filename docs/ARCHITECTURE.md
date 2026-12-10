@@ -24,7 +24,7 @@ AMIRX-TECH/
 ├── .github/workflows/
 │   └── ci.yml                       # Frontend + Backend lint, typecheck, test, build
 ├── docs/
-│   └── ARCHITECTURE.md              # Phase 2–18 system blueprint
+│   └── ARCHITECTURE.md              # Phase 0–17 system blueprint
 ├── public/                          # Public static assets
 ├── src/                             # Frontend Application (React 19 + Vite 8 + Tailwind 4)
 │   ├── components/                  # Shared UI & 3D components
