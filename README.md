@@ -83,3 +83,14 @@ This repository covers **only the Public Company Website**. Future phases will s
 4. **Backend REST API** (separate service handling inquiries, authentication, and data persistence)
 
 Currently, the Project Inquiry modal and Header account menu options operate as **non-functional UI previews** until the backend API is connected.
+
+## Current Project Status
+
+- **Completed Phase:** Phase 0 — Project Audit & Development Baseline
+- **Next Phase:** Phase 1 — Frontend Stabilization & Foundation (awaiting approval)
+- **Production Deployment:** Live on Vercel at [https://www.amrixtech.com](https://www.amrixtech.com) (`amrixtech.com` redirects to `www.amrixtech.com`)
+- **Validation Baseline:** `npm run lint` (0 warnings, 0 errors), `npm run typecheck` (`tsc -b`), and `npm run build` (`vite build`) pass.
+- **Remaining Work:**
+  - Automated browser/responsive verification across `1440×900`, `768×1024`, `390×844`, and `320×640` viewports (and `prefers-reduced-motion` runtime check).
+  - Evaluating `three-vendor` (`530.27 kB` raw / `131.62 kB` gzipped) optimization or runtime strategy, plus adding a frontend test framework in Phase 1.
+  - Enabling GitHub branch protection and required CI status checks on `main`.
