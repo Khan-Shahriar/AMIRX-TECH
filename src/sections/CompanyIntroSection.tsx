@@ -121,6 +121,7 @@ export const CompanyIntroSection = forwardRef<HTMLElement>((_, forwardedRef) => 
   const labelRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const lineRefs = useRef<Record<string, HTMLSpanElement | null>>({});
   const bodyRefs = useRef<(HTMLParagraphElement | null)[]>([]);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const sceneRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const [activeIndex, setActiveIndex] = useState(0);
@@ -202,7 +203,13 @@ export const CompanyIntroSection = forwardRef<HTMLElement>((_, forwardedRef) => 
           ).toFixed(1)}px, 0)`;
         }
 
-        // Pointer-events toggle for active scene
+        // Pointer-events toggle and liquid-glass card backdrop fade per active scene
+        const cardPhase = computePhase(localT, isFirst, isLast, 0, 0);
+        const cardEl = cardRefs.current[i];
+        if (cardEl) {
+          cardEl.style.opacity = cardPhase.opacity.toFixed(3);
+        }
+
         const sceneEl = sceneRefs.current[i];
         if (sceneEl) {
           const isVisible =
@@ -249,8 +256,8 @@ export const CompanyIntroSection = forwardRef<HTMLElement>((_, forwardedRef) => 
               key={scene.id}
               className={
                 scene.closing
-                  ? 'mx-auto max-w-3xl text-center py-6'
-                  : 'max-w-[560px]'
+                  ? 'liquid-glass mx-auto max-w-3xl rounded-[2rem] px-8 py-8 text-center sm:px-12 sm:py-10'
+                  : 'liquid-glass max-w-[560px] rounded-[1.75rem] p-6 sm:p-8'
               }
             >
               <span className={`eyebrow-badge ${scene.accentClass}`}>
@@ -340,10 +347,18 @@ export const CompanyIntroSection = forwardRef<HTMLElement>((_, forwardedRef) => 
                 }`}
               >
                 <div
+                  ref={(el) => {
+                    cardRefs.current[i] = el;
+                  }}
+                  style={{
+                    opacity: i === 0 ? 1 : 0,
+                    willChange: 'opacity',
+                    transition: 'opacity 0.35s ease-out',
+                  }}
                   className={
                     isClosing
-                      ? 'mx-auto max-w-4xl'
-                      : 'w-full max-w-[560px] pr-6 min-[900px]:pr-0'
+                      ? 'liquid-glass mx-auto max-w-4xl rounded-[2rem] px-7 py-7 sm:px-12 sm:py-10'
+                      : 'liquid-glass w-full max-w-[560px] rounded-[1.75rem] p-6 sm:p-8 mr-6 min-[900px]:mr-0'
                   }
                 >
                   {/* Eyebrow label */}

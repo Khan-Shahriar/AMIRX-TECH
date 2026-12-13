@@ -56,11 +56,11 @@ const NODE_POSITIONS: Record<
     maskCenter: { x: 186, y: 222, rx: 38, ry: 20 },
   },
   'ai-intelligent': {
-    top: '48%',
-    left: '58%',
+    top: '55%',
+    left: '68%',
     sizeClass: 'w-40 sm:w-44',
-    lineEnd: { x: 288, y: 168 },
-    maskCenter: { x: 288, y: 162, rx: 40, ry: 22 },
+    lineEnd: { x: 286, y: 185 },
+    maskCenter: { x: 286, y: 179, rx: 40, ry: 22 },
   },
 };
 
