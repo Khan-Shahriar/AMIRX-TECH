@@ -207,7 +207,8 @@ export const CompanyIntroSection = forwardRef<HTMLElement>((_, forwardedRef) => 
         const cardPhase = computePhase(localT, isFirst, isLast, 0, 0);
         const cardEl = cardRefs.current[i];
         if (cardEl) {
-          cardEl.style.opacity = cardPhase.opacity.toFixed(3);
+          cardEl.style.opacity =
+            cardPhase.opacity >= 0.98 ? '1' : cardPhase.opacity.toFixed(3);
         }
 
         const sceneEl = sceneRefs.current[i];
@@ -303,7 +304,7 @@ export const CompanyIntroSection = forwardRef<HTMLElement>((_, forwardedRef) => 
       }}
     >
       {/* Sticky full-screen stage: background stays completely still, only text moves */}
-      <div className="sticky top-0 z-[2] h-screen w-full overflow-hidden">
+      <div className="sticky top-0 z-[2] h-screen w-full overflow-x-clip">
         {/* Completely still background ambient layer inside the sticky stage */}
         <div
           aria-hidden="true"
@@ -352,7 +353,6 @@ export const CompanyIntroSection = forwardRef<HTMLElement>((_, forwardedRef) => 
                   }}
                   style={{
                     opacity: i === 0 ? 1 : 0,
-                    willChange: 'opacity',
                     transition: 'opacity 0.35s ease-out',
                   }}
                   className={
