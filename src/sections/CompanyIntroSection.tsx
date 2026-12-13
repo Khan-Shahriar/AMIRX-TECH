@@ -353,7 +353,6 @@ export const CompanyIntroSection = forwardRef<HTMLElement>((_, forwardedRef) => 
                   }}
                   style={{
                     opacity: i === 0 ? 1 : 0,
-                    transition: 'opacity 0.35s ease-out',
                   }}
                   className={
                     isClosing
