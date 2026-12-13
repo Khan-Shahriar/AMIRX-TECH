@@ -290,7 +290,7 @@ export const CompanyIntroSection = forwardRef<HTMLElement>((_, forwardedRef) => 
       ref={setRefs}
       className="relative p-0"
       style={{
-        height: `${(STORY_SCENES.length + 1) * 100}vh`,
+        height: `${100 + STORY_SCENES.length * 35}vh`,
         background:
           'linear-gradient(180deg, var(--bg) 0%, #edf4ff 22%, #edf4ff 78%, var(--bg) 100%)',
       }}
