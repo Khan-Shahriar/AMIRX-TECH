@@ -1,10 +1,5 @@
 import { env, isApiConfigured } from '../config/env';
 
-export interface ApiError {
-  status: number;
-  message: string;
-}
-
 export class ApiClientError extends Error {
   status: number;
 
@@ -15,13 +10,38 @@ export class ApiClientError extends Error {
   }
 }
 
+let inFlightRefresh: Promise<boolean> | null = null;
+
+async function attemptTokenRefresh(): Promise<boolean> {
+  if (!isApiConfigured()) return false;
+  if (inFlightRefresh) return inFlightRefresh;
+
+  inFlightRefresh = (async () => {
+    try {
+      const res = await fetch(`${env.apiBaseUrl}/auth/refresh`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+      });
+      return res.ok;
+    } catch {
+      return false;
+    } finally {
+      inFlightRefresh = null;
+    }
+  })();
+
+  return inFlightRefresh;
+}
+
 /**
- * Lightweight, typed frontend API boundary for future Phase 1+ backend integration.
- * Uses `VITE_API_BASE_URL` and fails gracefully if no backend is configured.
+ * Typed frontend API boundary with automatic single-flight refresh-token rotation
+ * on 401 responses and explicit session-expired notifications.
  */
 export async function apiRequest<TResponse>(
   path: string,
-  init: RequestInit = {}
+  init: RequestInit = {},
+  allowRefresh = true
 ): Promise<TResponse> {
   if (!isApiConfigured()) {
     throw new ApiClientError(
@@ -41,11 +61,34 @@ export async function apiRequest<TResponse>(
     },
   });
 
+  if (
+    response.status === 401 &&
+    allowRefresh &&
+    !normalizedPath.startsWith('/auth/login') &&
+    !normalizedPath.startsWith('/auth/refresh')
+  ) {
+    const refreshed = await attemptTokenRefresh();
+    if (refreshed) {
+      return apiRequest<TResponse>(path, init, false);
+    }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('amrix:session-expired'));
+    }
+  }
+
   if (!response.ok) {
-    throw new ApiClientError(
-      response.status,
-      `API request failed with status ${response.status}`
-    );
+    let message = `API request failed with status ${response.status}`;
+    try {
+      const body = (await response.json()) as {
+        error?: { message?: string };
+      };
+      if (body?.error?.message) {
+        message = body.error.message;
+      }
+    } catch {
+      // keep default status message
+    }
+    throw new ApiClientError(response.status, message);
   }
 
   return (await response.json()) as TResponse;

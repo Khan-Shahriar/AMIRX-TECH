@@ -30,6 +30,7 @@ export const AdminPage: React.FC = () => {
   const [tickets, setTickets] = useState<SupportTicketSummary[]>([]);
   const [users, setUsers] = useState<AdminUserRecord[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
+  const [apiError, setApiError] = useState('');
 
   useEffect(() => {
     Promise.allSettled([
@@ -40,12 +41,22 @@ export const AdminPage: React.FC = () => {
       platformApi.listAllUsers(),
       platformApi.listAuditLogs(),
     ]).then(([sRes, iRes, pRes, tRes, uRes, aRes]) => {
+      const failures: string[] = [];
       if (sRes.status === 'fulfilled') setStats(sRes.value.data);
+      else failures.push('overview');
       if (iRes.status === 'fulfilled') setInquiries(iRes.value.data);
+      else failures.push('inquiries');
       if (pRes.status === 'fulfilled') setProjects(pRes.value.data);
+      else failures.push('projects');
       if (tRes.status === 'fulfilled') setTickets(tRes.value.data);
+      else failures.push('tickets');
       if (uRes.status === 'fulfilled') setUsers(uRes.value.data);
+      else failures.push('users');
       if (aRes.status === 'fulfilled') setAuditLogs(aRes.value.data);
+      else failures.push('audit logs');
+      if (failures.length > 0) {
+        setApiError(`Unable to load ${failures.join(', ')} from the backend API.`);
+      }
     });
   }, []);
 
@@ -116,6 +127,11 @@ export const AdminPage: React.FC = () => {
         </div>
 
         <div className="mt-8">
+          {apiError && (
+            <div className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+              {apiError}
+            </div>
+          )}
           {tab === 'overview' && (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
               {[

@@ -43,6 +43,26 @@ export class ProjectsController {
     private readonly audit: AuditService
   ) {}
 
+  private isAdmin(user: AuthenticatedUser): boolean {
+    return (
+      user.roles.includes('administrator') ||
+      user.roles.includes('super-administrator')
+    );
+  }
+
+  private assertManagerOrAdmin(
+    user: AuthenticatedUser,
+    project: { managerId: string | null }
+  ): void {
+    if (this.isAdmin(user)) return;
+    if (user.roles.includes('project-manager') && project.managerId === user.id) {
+      return;
+    }
+    throw new ForbiddenException(
+      'You are only permitted to access projects assigned to you'
+    );
+  }
+
   @Get('mine')
   listCustomerProjects(@CurrentUser() user: AuthenticatedUser) {
     return this.prisma.project.findMany({
@@ -63,20 +83,20 @@ export class ProjectsController {
     });
     if (!project) throw new NotFoundException('Project not found');
 
-    const isStaff =
-      user.roles.includes('administrator') ||
-      user.roles.includes('super-administrator') ||
-      user.roles.includes('project-manager');
-    if (!isStaff && project.customerId !== user.id) {
-      throw new ForbiddenException('Access denied');
+    if (this.isAdmin(user) || project.customerId === user.id) {
+      return project;
     }
-    return project;
+    if (user.roles.includes('project-manager') && project.managerId === user.id) {
+      return project;
+    }
+    throw new ForbiddenException('Access denied');
   }
 
   @Roles('project-manager', 'administrator')
   @Get()
-  listAllProjects() {
+  listManagedOrAllProjects(@CurrentUser() user: AuthenticatedUser) {
     return this.prisma.project.findMany({
+      where: this.isAdmin(user) ? undefined : { managerId: user.id },
       include: { milestones: true },
       orderBy: { updatedAt: 'desc' },
     });
@@ -89,6 +109,10 @@ export class ProjectsController {
     @Param('id') id: string,
     @Body() dto: UpdateProjectDto
   ) {
+    const project = await this.prisma.project.findUnique({ where: { id } });
+    if (!project) throw new NotFoundException('Project not found');
+    this.assertManagerOrAdmin(actor, project);
+
     const updated = await this.prisma.project.update({
       where: { id },
       data: dto,
@@ -104,7 +128,17 @@ export class ProjectsController {
 
   @Roles('project-manager', 'administrator')
   @Post(':id/updates')
-  addUpdate(@Param('id') projectId: string, @Body() dto: AddProjectUpdateDto) {
+  async addUpdate(
+    @CurrentUser() actor: AuthenticatedUser,
+    @Param('id') projectId: string,
+    @Body() dto: AddProjectUpdateDto
+  ) {
+    const project = await this.prisma.project.findUnique({
+      where: { id: projectId },
+    });
+    if (!project) throw new NotFoundException('Project not found');
+    this.assertManagerOrAdmin(actor, project);
+
     return this.prisma.projectUpdate.create({
       data: { projectId, title: dto.title, message: dto.message },
     });

@@ -39,8 +39,9 @@ AMIRX-TECH/
 │   └── main.tsx
 ├── backend/                         # Independent Backend Application (Phase 3+)
 │   ├── prisma/
-│   │   ├── schema.prisma            # PostgreSQL data model (Phase 4)
-│   │   ├── migrations/              # Versioned SQL migrations
+│   │   ├── schema.prisma            # MySQL/TiDB data model (Phase 4)
+│   │   ├── migrations/              # Versioned SQL migrations (MySQL/TiDB baseline)
+│   │   ├── legacy-postgresql/       # Archived PostgreSQL schema + migration history
 │   │   └── seed.ts                  # Roles, permissions, initial divisions
 │   ├── src/
 │   │   ├── config/                  # Validated env config (zod/envalid)
@@ -78,7 +79,7 @@ AMIRX-TECH/
          │ HTTPS + JSON + HttpOnly Session / Bearer Token (/api/v1/*)
          ▼
 [ Backend API: Node.js + NestJS + Fastify + TypeScript ]
-    ├──► [ PostgreSQL (Prisma ORM) ]      — Users, RBAC, CMS, Projects, Orders, Licenses
+    ├──► [ TiDB Cloud / MySQL (Prisma ORM) ] — Users, RBAC, CMS, Projects, Orders, Licenses
     ├──► [ Redis (Optional/Phase 13) ]    — Rate limits, job queues, session/cache
     ├──► [ Private Object Storage (S3/R2) ] — Customer files, software release binaries
     ├──► [ Payment Provider (Sandbox->Live) ] — Checkout, webhooks (idempotent)
@@ -95,14 +96,14 @@ AMIRX-TECH/
 | **2. Customer Portal** | Lazy-loaded `/portal/*` route group | Shares design system; strict `Customer` role & resource-ownership scoping. |
 | **3. Admin Dashboard** | Lazy-loaded `/admin/*` route group | Permission-gated UI (`Support`, `PM`, `Content`, `Admin`, `Super Admin`). |
 | **4. Backend API** | **Node.js + NestJS + Fastify + TypeScript** | Modular domain separation, strong TypeScript DI, DTO validation, OpenAPI docs. |
-| **5. Auth & RBAC** | **Better Auth** or **Custom JWT + OAuth2 (Google/Apple)** with `HttpOnly` cookies | Full control over Email/Password, Google, Apple, sessions, and PostgreSQL RBAC tables without per-MAU SaaS lock-in. |
-| **6. Database** | **Managed PostgreSQL + Prisma ORM** | Relational integrity, ACID transactions for orders/licenses, typed migrations. |
+| **5. Auth & RBAC** | **Better Auth** or **Custom JWT + OAuth2 (Google/Apple)** with `HttpOnly` cookies | Full control over Email/Password, Google, Apple, sessions, and MySQL/TiDB RBAC tables without per-MAU SaaS lock-in. |
+| **6. Database** | **TiDB Cloud Starter (MySQL-compatible) + Prisma ORM** | Relational integrity, ACID transactions for orders/licenses, typed migrations. |
 | **7. File & Software Storage** | **Cloudflare R2 or AWS S3** (private buckets) | Zero-egress (R2) or standard S3 signed time-limited URLs for binaries & docs. |
 | **8. Payments** | **Paddle / Lemon Squeezy (MoR) or Stripe** | Evaluated in Phase 11 against operating country, B2C taxes, and currencies. |
 | **9. Notifications** | **Resend / Postmark** + DB in-app notifications | Reliable transactional email delivery + in-app read/unread feed. |
-| **10. CMS** | **PostgreSQL-backed CMS API** (`/api/v1/cms/*`) | Draft/published workflow, slugs, SEO metadata, safe plain-text/sanitized rendering. |
+| **10. CMS** | **MySQL/TiDB-backed CMS API** (`/api/v1/cms/*`) | Draft/published workflow, slugs, SEO metadata, safe plain-text/sanitized rendering. |
 | **11. Software Delivery** | **Private Bucket + Entitlement Check + Signed URL** | Server verifies active order/subscription/license before issuing short-lived URL. |
-| **12. Deployment** | **Vercel** (Frontend) + **Railway / Fly.io / Render** (Backend + Postgres) | Independent frontend/backend scaling with separate local/staging/prod envs. |
+| **12. Deployment** | **Vercel** (Frontend) + **Railway / Fly.io / Render** (Backend) | Independent frontend/backend scaling with separate local/staging/prod envs. |
 
 ---
 
@@ -149,7 +150,7 @@ All customer-owned tables carry `user_id` / `customer_id` foreign keys enforced 
 
 ### Backend (Server-only — Never exposed to browser)
 - `NODE_ENV`, `PORT`, `CORS_ORIGIN`
-- `DATABASE_URL` (PostgreSQL), `REDIS_URL` (optional)
+- `DATABASE_URL` (TiDB Cloud / MySQL — `sslaccept=strict` required in production), `REDIS_URL` (optional)
 - `AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`
 - `STORAGE_ENDPOINT`, `STORAGE_BUCKET`, `STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY`
 - `PAYMENT_WEBHOOK_SECRET`, `PAYMENT_API_KEY`

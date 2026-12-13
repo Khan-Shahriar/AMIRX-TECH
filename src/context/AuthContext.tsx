@@ -25,6 +25,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!apiReady) return;
     let active = true;
+    const onExpired = () => {
+      if (active) setUser(null);
+    };
+    window.addEventListener('amrix:session-expired', onExpired);
+
     apiRequest<{ data: { user: AuthUser } }>('/auth/me', {
       credentials: 'include',
     })
@@ -39,6 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
     return () => {
       active = false;
+      window.removeEventListener('amrix:session-expired', onExpired);
     };
   }, [apiReady]);
 

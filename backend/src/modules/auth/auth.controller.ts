@@ -1,16 +1,21 @@
 import {
   Body,
+  CanActivate,
   Controller,
   Delete,
+  ExecutionContext,
   Get,
   HttpCode,
+  HttpException,
   HttpStatus,
+  Injectable,
   Param,
   Patch,
   Post,
   Query,
   Req,
   Res,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import type { FastifyReply, FastifyRequest } from 'fastify';
@@ -26,6 +31,37 @@ import {
   VerifyEmailDto,
 } from './auth.dto';
 import { AuthService } from './auth.service';
+
+const OAUTH_STATE_COOKIE = 'amrix_oauth_state';
+
+@Injectable()
+export class AuthRateLimitGuard implements CanActivate {
+  private readonly buckets = new Map<string, { count: number; resetAt: number }>();
+  private readonly maxRequests = 12;
+  private readonly windowMs = 60_000;
+
+  canActivate(context: ExecutionContext): boolean {
+    const req = context.switchToHttp().getRequest<FastifyRequest>();
+    const key = `${req.ip}:${req.url}`;
+    const now = Date.now();
+    const entry = this.buckets.get(key);
+
+    if (!entry || entry.resetAt <= now) {
+      this.buckets.set(key, { count: 1, resetAt: now + this.windowMs });
+      return true;
+    }
+
+    if (entry.count >= this.maxRequests) {
+      throw new HttpException(
+        'Too many authentication requests. Please try again shortly.',
+        HttpStatus.TOO_MANY_REQUESTS
+      );
+    }
+
+    entry.count += 1;
+    return true;
+  }
+}
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -56,13 +92,40 @@ export class AuthController {
     });
   }
 
+  private setOAuthCookie(
+    reply: FastifyReply,
+    payload: { state: string; nonce?: string }
+  ) {
+    void reply.setCookie(OAUTH_STATE_COOKIE, JSON.stringify(payload), {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: this.env.NODE_ENV === 'production',
+      path: '/api/v1/auth/oauth',
+      maxAge: 300,
+    });
+  }
+
+  private readOAuthCookie(
+    req: FastifyRequest & { cookies?: Record<string, string | undefined> }
+  ): { state?: string; nonce?: string } {
+    const raw = req.cookies?.[OAUTH_STATE_COOKIE];
+    if (!raw) return {};
+    try {
+      return JSON.parse(raw) as { state?: string; nonce?: string };
+    } catch {
+      return {};
+    }
+  }
+
   @Public()
+  @UseGuards(AuthRateLimitGuard)
   @Post('register')
   register(@Body() dto: RegisterDto) {
     return this.auth.register(dto);
   }
 
   @Public()
+  @UseGuards(AuthRateLimitGuard)
   @HttpCode(HttpStatus.OK)
   @Post('login')
   async login(
@@ -79,6 +142,7 @@ export class AuthController {
   }
 
   @Public()
+  @UseGuards(AuthRateLimitGuard)
   @HttpCode(HttpStatus.OK)
   @Post('refresh')
   async refresh(
@@ -136,6 +200,7 @@ export class AuthController {
   }
 
   @Public()
+  @UseGuards(AuthRateLimitGuard)
   @HttpCode(HttpStatus.OK)
   @Post('verify-email')
   verifyEmail(@Body() dto: VerifyEmailDto) {
@@ -143,6 +208,7 @@ export class AuthController {
   }
 
   @Public()
+  @UseGuards(AuthRateLimitGuard)
   @HttpCode(HttpStatus.OK)
   @Post('forgot-password')
   forgotPassword(@Body() dto: ForgotPasswordDto) {
@@ -150,6 +216,7 @@ export class AuthController {
   }
 
   @Public()
+  @UseGuards(AuthRateLimitGuard)
   @HttpCode(HttpStatus.OK)
   @Post('reset-password')
   resetPassword(@Body() dto: ResetPasswordDto) {
@@ -169,20 +236,27 @@ export class AuthController {
   @Public()
   @Get('oauth/google')
   googleRedirect(@Res() reply: FastifyReply) {
-    return reply.redirect(this.auth.getGoogleAuthUrl());
+    const { state } = this.auth.createOAuthStatePair();
+    this.setOAuthCookie(reply, { state });
+    return reply.redirect(this.auth.getGoogleAuthUrl(state));
   }
 
   @Public()
   @Get('oauth/google/callback')
   async googleCallback(
-    @Query('code') code: string,
-    @Req() req: FastifyRequest,
+    @Query('code') code: string | undefined,
+    @Query('state') state: string | undefined,
+    @Req() req: FastifyRequest & { cookies?: Record<string, string | undefined> },
     @Res() reply: FastifyReply
   ) {
-    const result = await this.auth.handleGoogleCallback(code, {
-      ip: req.ip,
-      userAgent: req.headers['user-agent'],
-    });
+    const saved = this.readOAuthCookie(req);
+    void reply.clearCookie(OAUTH_STATE_COOKIE, { path: '/api/v1/auth/oauth' });
+    const result = await this.auth.handleGoogleCallback(
+      code,
+      state,
+      saved.state,
+      { ip: req.ip, userAgent: req.headers['user-agent'] }
+    );
     this.setAuthCookies(reply, result.accessToken, result.refreshToken);
     return reply.redirect(`${this.env.FRONTEND_URL}/portal`);
   }
@@ -190,20 +264,28 @@ export class AuthController {
   @Public()
   @Get('oauth/apple')
   appleRedirect(@Res() reply: FastifyReply) {
-    return reply.redirect(this.auth.getAppleAuthUrl());
+    const { state, nonce } = this.auth.createOAuthStatePair();
+    this.setOAuthCookie(reply, { state, nonce });
+    return reply.redirect(this.auth.getAppleAuthUrl(state, nonce));
   }
 
   @Public()
   @Post('oauth/apple/callback')
   async appleCallback(
     @Body('id_token') idToken: string | undefined,
-    @Req() req: FastifyRequest,
+    @Body('state') state: string | undefined,
+    @Req() req: FastifyRequest & { cookies?: Record<string, string | undefined> },
     @Res() reply: FastifyReply
   ) {
-    const result = await this.auth.handleAppleCallback(idToken, {
-      ip: req.ip,
-      userAgent: req.headers['user-agent'],
-    });
+    const saved = this.readOAuthCookie(req);
+    void reply.clearCookie(OAUTH_STATE_COOKIE, { path: '/api/v1/auth/oauth' });
+    const result = await this.auth.handleAppleCallback(
+      idToken,
+      state,
+      saved.state,
+      saved.nonce,
+      { ip: req.ip, userAgent: req.headers['user-agent'] }
+    );
     this.setAuthCookies(reply, result.accessToken, result.refreshToken);
     return reply.redirect(`${this.env.FRONTEND_URL}/portal`);
   }

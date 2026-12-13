@@ -15,6 +15,9 @@ export class EmailService {
 
   async send(input: SendEmailInput): Promise<{ delivered: boolean; mode: string }> {
     if (!this.env.EMAIL_API_KEY) {
+      if (this.env.NODE_ENV === 'production') {
+        throw new Error('EMAIL_API_KEY is required in production');
+      }
       this.logger.warn(
         `[EMAIL SANDBOX] EMAIL_API_KEY not configured. Email to=${input.to} subject="${input.subject}" logged only.`
       );

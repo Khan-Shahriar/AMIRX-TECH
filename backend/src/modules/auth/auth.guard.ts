@@ -3,12 +3,14 @@ import {
   ExecutionContext,
   ForbiddenException,
   Injectable,
+  Optional,
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { FastifyRequest } from 'fastify';
 import * as jwt from 'jsonwebtoken';
 import { loadEnv } from '../../config/env';
+import { PrismaService } from '../../prisma/prisma.service';
 import {
   type AuthenticatedUser,
   IS_PUBLIC_KEY,
@@ -29,9 +31,12 @@ interface JwtPayload {
 export class AuthRbacGuard implements CanActivate {
   private readonly env = loadEnv();
 
-  constructor(private readonly reflector: Reflector) {}
+  constructor(
+    private readonly reflector: Reflector,
+    @Optional() private readonly prisma?: PrismaService
+  ) {}
 
-  canActivate(context: ExecutionContext): boolean {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
       context.getHandler(),
       context.getClass(),
@@ -53,15 +58,60 @@ export class AuthRbacGuard implements CanActivate {
           token,
           this.env.AUTH_JWT_SECRET
         ) as JwtPayload;
-        req.user = {
-          id: decoded.sub,
-          email: decoded.email,
-          fullName: decoded.fullName,
-          roles: decoded.roles ?? [],
-          permissions: decoded.permissions ?? [],
-        };
-      } catch {
+
+        // Hydrate live account status and roles from DB when available so
+        // suspensions and role changes take effect immediately.
+        // SKIP_DB_AUTH_CHECK is strictly ignored in production.
+        const skipDbAuthCheck =
+          this.env.NODE_ENV !== 'production' &&
+          process.env.SKIP_DB_AUTH_CHECK === 'true';
+
+        if (this.prisma && !skipDbAuthCheck) {
+          const dbUser = await this.prisma.user.findUnique({
+            where: { id: decoded.sub },
+            include: {
+              profile: true,
+              roles: {
+                include: {
+                  role: {
+                    include: { permissions: { include: { permission: true } } },
+                  },
+                },
+              },
+            },
+          });
+
+          if (!dbUser || dbUser.status !== 'ACTIVE' || !dbUser.emailVerified) {
+            if (!isPublic) {
+              throw new UnauthorizedException('Account is inactive or suspended');
+            }
+          } else {
+            req.user = {
+              id: dbUser.id,
+              email: dbUser.email,
+              fullName: dbUser.profile?.fullName ?? dbUser.email,
+              roles: dbUser.roles.map((r) => r.role.slug as RoleSlug),
+              permissions: Array.from(
+                new Set(
+                  dbUser.roles.flatMap((r) =>
+                    r.role.permissions.map((p) => p.permission.key)
+                  )
+                )
+              ),
+            };
+          }
+        } else {
+          req.user = {
+            id: decoded.sub,
+            email: decoded.email,
+            fullName: decoded.fullName,
+            roles: decoded.roles ?? [],
+            permissions: decoded.permissions ?? [],
+          };
+        }
+      } catch (err) {
         if (!isPublic) {
+          if (err instanceof UnauthorizedException) throw err;
           throw new UnauthorizedException('Invalid or expired session token');
         }
       }

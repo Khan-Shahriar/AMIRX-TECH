@@ -46,9 +46,9 @@ export const HeroSection: React.FC = () => {
 
       <div className="relative mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-8">
         {/* Left Side: Hero text column with z-index: 2 */}
-        <div className="relative z-[2] lg:col-span-6">
+        <div className="relative z-[2] lg:col-span-6 lg:-translate-y-12">
           {/* 2. Staggered futuristic gradient headline */}
-          <h1 className="mt-6 font-display text-slate-900">
+          <h1 className="font-display text-slate-900">
             <motion.span
               initial={{ opacity: 0, y: 22 }}
               animate={{ opacity: 1, y: 0 }}

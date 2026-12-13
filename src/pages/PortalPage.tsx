@@ -40,6 +40,7 @@ export const PortalPage: React.FC = () => {
   const [licenses, setLicenses] = useState<LicenseSummary[]>([]);
   const [orders, setOrders] = useState<OrderSummary[]>([]);
   const [sessions, setSessions] = useState<SessionRecord[]>([]);
+  const [apiError, setApiError] = useState('');
   const [ticketSubject, setTicketSubject] = useState('');
   const [ticketCategory, setTicketCategory] = useState('General');
   const [ticketMessage, setTicketMessage] = useState('');
@@ -54,12 +55,26 @@ export const PortalPage: React.FC = () => {
       platformApi.listMyOrders(),
       platformApi.listSessions(),
     ]).then(([iRes, pRes, tRes, lRes, oRes, sRes]) => {
+      const failures: string[] = [];
       if (iRes.status === 'fulfilled') setInquiries(iRes.value.data);
+      else failures.push('inquiries');
       if (pRes.status === 'fulfilled') setProjects(pRes.value.data);
+      else failures.push('projects');
       if (tRes.status === 'fulfilled') setTickets(tRes.value.data);
+      else failures.push('tickets');
       if (lRes.status === 'fulfilled') setLicenses(lRes.value.data);
+      else failures.push('licenses');
       if (oRes.status === 'fulfilled') setOrders(oRes.value.data);
+      else failures.push('orders');
       if (sRes.status === 'fulfilled') setSessions(sRes.value.data);
+      else failures.push('sessions');
+      if (failures.length > 0) {
+        setApiError(
+          `Unable to load ${failures.join(', ')} from the backend API.`
+        );
+      } else {
+        setApiError('');
+      }
     });
   };
 
@@ -155,6 +170,11 @@ export const PortalPage: React.FC = () => {
         </aside>
 
         <main className="lg:col-span-9">
+          {apiError && (
+            <div className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+              {apiError}
+            </div>
+          )}
           {tab === 'overview' && (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-4">
               {[

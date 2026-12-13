@@ -4,6 +4,8 @@ export type RoleSlug =
   | 'support-staff'
   | 'project-manager'
   | 'content-manager'
+  | 'developer'
+  | 'finance-manager'
   | 'administrator'
   | 'super-administrator';
 

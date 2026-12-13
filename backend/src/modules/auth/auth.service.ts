@@ -6,12 +6,14 @@ import {
   NotImplementedException,
   UnauthorizedException,
 } from '@nestjs/common';
+import { timingSafeEqual } from 'node:crypto';
 import * as jwt from 'jsonwebtoken';
 import { loadEnv } from '../../config/env';
 import { PrismaService } from '../../prisma/prisma.service';
 import { EmailService } from '../notifications/email.service';
 import { AuditService } from '../rbac/audit.service';
 import type { AuthenticatedUser, RoleSlug } from '../rbac/rbac.types';
+import { verifyAppleIdentityToken } from './apple-jwks.util';
 import type {
   ForgotPasswordDto,
   LoginDto,
@@ -194,8 +196,9 @@ export class AuthService {
   }
 
   /**
-   * Rotates the refresh token: invalidates the presented session record
-   * and issues a fresh short-lived access token + new refresh token.
+   * Atomic, single-use refresh-token rotation.
+   * Uses a conditional delete inside a transaction so concurrent/replay
+   * requests with the same token cannot both succeed.
    */
   async rotateRefreshToken(
     rawRefreshToken: string | undefined,
@@ -206,19 +209,28 @@ export class AuthService {
     }
 
     const tokenHash = sha256(rawRefreshToken);
-    const existing = await this.prisma.session.findUnique({
-      where: { tokenHash },
+    const consumedSession = await this.prisma.$transaction(async (tx) => {
+      const existing = await tx.session.findUnique({ where: { tokenHash } });
+      if (!existing) return null;
+
+      const deleted = await tx.session.deleteMany({
+        where: {
+          id: existing.id,
+          tokenHash,
+          expiresAt: { gt: new Date() },
+        },
+      });
+      if (deleted.count !== 1) return null;
+      return existing;
     });
 
-    if (!existing || existing.expiresAt < new Date()) {
-      if (existing) {
-        await this.prisma.session.delete({ where: { id: existing.id } });
-      }
-      throw new UnauthorizedException('Invalid or expired refresh session');
+    if (!consumedSession) {
+      throw new UnauthorizedException(
+        'Invalid, expired, or already used refresh token'
+      );
     }
 
-    await this.prisma.session.delete({ where: { id: existing.id } });
-    return this.issueSessionTokens(existing.userId, meta);
+    return this.issueSessionTokens(consumedSession.userId, meta);
   }
 
   async logout(rawRefreshToken: string | undefined) {
@@ -315,6 +327,9 @@ export class AuthService {
     };
   }
 
+  /**
+   * Resets the password and revokes ALL existing sessions for the user.
+   */
   async resetPassword(dto: ResetPasswordDto) {
     const tokenHash = sha256(dto.token);
     const record = await this.prisma.verificationToken.findUnique({
@@ -331,21 +346,43 @@ export class AuthService {
     }
 
     const passwordHash = await hashPassword(dto.newPassword);
-    await this.prisma.$transaction([
-      this.prisma.verificationToken.update({
+    await this.prisma.$transaction(async (tx) => {
+      await tx.verificationToken.update({
         where: { id: record.id },
         data: { usedAt: new Date() },
-      }),
-      this.prisma.user.update({
+      });
+      const updatedUser = await tx.user.update({
         where: { email: record.email },
         data: { passwordHash },
-      }),
-    ]);
+      });
+      await tx.session.deleteMany({ where: { userId: updatedUser.id } });
+    });
 
     return { reset: true };
   }
 
-  getGoogleAuthUrl(): string {
+  createOAuthStatePair(): { state: string; nonce: string } {
+    return {
+      state: generateRandomToken(24),
+      nonce: generateRandomToken(24),
+    };
+  }
+
+  verifyOAuthState(
+    receivedState: string | undefined,
+    expectedState: string | undefined
+  ): void {
+    if (
+      !receivedState ||
+      !expectedState ||
+      receivedState.length !== expectedState.length ||
+      !timingSafeEqual(Buffer.from(receivedState), Buffer.from(expectedState))
+    ) {
+      throw new UnauthorizedException('Invalid OAuth state');
+    }
+  }
+
+  getGoogleAuthUrl(state: string): string {
     if (!this.env.GOOGLE_CLIENT_ID) {
       throw new NotImplementedException(
         'Google OAuth is not configured (GOOGLE_CLIENT_ID missing)'
@@ -357,6 +394,7 @@ export class AuthService {
       redirect_uri: redirectUri,
       response_type: 'code',
       scope: 'openid email profile',
+      state,
       access_type: 'offline',
       prompt: 'consent',
     });
@@ -364,11 +402,17 @@ export class AuthService {
   }
 
   async handleGoogleCallback(
-    code: string,
+    code: string | undefined,
+    receivedState: string | undefined,
+    expectedState: string | undefined,
     meta: { ip?: string; userAgent?: string }
   ) {
     if (!this.env.GOOGLE_CLIENT_ID || !this.env.GOOGLE_CLIENT_SECRET) {
       throw new NotImplementedException('Google OAuth credentials not configured');
+    }
+    this.verifyOAuthState(receivedState, expectedState);
+    if (!code) {
+      throw new BadRequestException('Missing Google authorization code');
     }
 
     const redirectUri = `${this.env.BACKEND_URL}/api/v1/auth/oauth/google/callback`;
@@ -401,9 +445,16 @@ export class AuthService {
     const profile = (await profileRes.json()) as {
       id: string;
       email: string;
+      verified_email?: boolean;
       name?: string;
       picture?: string;
     };
+
+    if (profile.verified_email !== true) {
+      throw new UnauthorizedException(
+        'Google account email must be verified'
+      );
+    }
 
     const user = await this.upsertOAuthUser({
       provider: 'GOOGLE',
@@ -416,7 +467,7 @@ export class AuthService {
     return this.issueSessionTokens(user.id, meta);
   }
 
-  getAppleAuthUrl(): string {
+  getAppleAuthUrl(state: string, rawNonce: string): string {
     if (!this.env.APPLE_CLIENT_ID) {
       throw new NotImplementedException(
         'Apple Sign In is not configured (APPLE_CLIENT_ID missing)'
@@ -429,44 +480,57 @@ export class AuthService {
       response_type: 'code id_token',
       response_mode: 'form_post',
       scope: 'name email',
+      state,
+      nonce: sha256(rawNonce),
     });
     return `https://appleid.apple.com/auth/authorize?${params.toString()}`;
   }
 
   async handleAppleCallback(
     idToken: string | undefined,
+    receivedState: string | undefined,
+    expectedState: string | undefined,
+    rawNonce: string | undefined,
     meta: { ip?: string; userAgent?: string }
   ) {
     if (!this.env.APPLE_CLIENT_ID) {
       throw new NotImplementedException('Apple Sign In is not configured');
     }
-    if (!idToken) {
-      throw new UnauthorizedException('Missing Apple id_token');
-    }
-    const decoded = jwt.decode(idToken) as {
-      sub?: string;
-      email?: string;
-      aud?: string;
-    } | null;
-    if (
-      !decoded?.sub ||
-      !decoded.email ||
-      decoded.aud !== this.env.APPLE_CLIENT_ID
-    ) {
-      throw new UnauthorizedException('Invalid Apple identity token');
+    this.verifyOAuthState(receivedState, expectedState);
+    if (!idToken || !rawNonce) {
+      throw new UnauthorizedException('Missing Apple id_token or nonce');
     }
 
+    let claims;
+    try {
+      claims = await verifyAppleIdentityToken(
+        idToken,
+        this.env.APPLE_CLIENT_ID,
+        sha256(rawNonce)
+      );
+    } catch (err) {
+      throw new UnauthorizedException(
+        err instanceof Error ? err.message : 'Invalid Apple identity token'
+      );
+    }
+
+    const email = claims.email!;
     const user = await this.upsertOAuthUser({
       provider: 'APPLE',
-      providerAccountId: decoded.sub,
-      email: decoded.email,
-      fullName: decoded.email.split('@')[0],
+      providerAccountId: claims.sub,
+      email,
+      fullName: email.split('@')[0],
     });
 
     return this.issueSessionTokens(user.id, meta);
   }
 
-  private async upsertOAuthUser(input: {
+  /**
+   * Prevents unsafe automatic OAuth account linking:
+   * If a user already exists with the same email under a different provider,
+   * rejects sign-in instead of silently merging accounts.
+   */
+  async upsertOAuthUser(input: {
     provider: 'GOOGLE' | 'APPLE';
     providerAccountId: string;
     email: string;
@@ -485,21 +549,16 @@ export class AuthService {
     });
     if (existingAccount) return existingAccount.user;
 
+    const existingUser = await this.prisma.user.findUnique({ where: { email } });
+    if (existingUser) {
+      throw new ConflictException(
+        'An account with this email already exists. Sign in with your original method to link another provider.'
+      );
+    }
+
     const customerRole = await this.prisma.role.findUnique({
       where: { slug: 'customer' },
     });
-
-    const existingUser = await this.prisma.user.findUnique({ where: { email } });
-    if (existingUser) {
-      await this.prisma.authAccount.create({
-        data: {
-          userId: existingUser.id,
-          provider: input.provider,
-          providerAccountId: input.providerAccountId,
-        },
-      });
-      return existingUser;
-    }
 
     return this.prisma.user.create({
       data: {
