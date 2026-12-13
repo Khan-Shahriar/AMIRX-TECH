@@ -37,15 +37,10 @@ function buildBoxShadow(glowColor: string, intensity: number): string {
   const { h, s, l } = parseHSL(glowColor);
   const base = `${h}deg ${s}% ${l}%`;
   const layers: [number, number, number, number, number, boolean][] = [
-    [0, 0, 0, 1, 75, true],
-    [0, 0, 2, 0, 48, true],
-    [0, 0, 6, 0, 34, true],
-    [0, 0, 14, 0, 22, true],
-    [0, 0, 24, 2, 14, true],
-    [0, 0, 2, 0, 48, false],
-    [0, 0, 6, 0, 34, false],
-    [0, 0, 16, 0, 22, false],
-    [0, 0, 32, 2, 12, false],
+    [0, 0, 2, 0, 55, false],
+    [0, 0, 8, 0, 38, false],
+    [0, 0, 18, 0, 24, false],
+    [0, 0, 34, 2, 14, false],
   ];
   return layers
     .map(([x, y, blur, spread, alpha, inset]) => {
@@ -139,7 +134,6 @@ export const BorderGlow: React.FC<BorderGlowProps> = ({
   coneSpread = 32,
   animated = false,
   colors = ['#2563EB', '#06B6D4', '#7C3AED'],
-  fillOpacity = 0.22,
 }) => {
   const reducedMotion = usePrefersReducedMotion();
   const cardRef = useRef<HTMLDivElement>(null);
@@ -287,7 +281,7 @@ export const BorderGlow: React.FC<BorderGlowProps> = ({
         }}
       >
         <div
-          className="h-full w-full rounded-[inherit] p-[1.5px]"
+          className="h-full w-full rounded-[inherit] p-[2px]"
           style={{
             background: meshGradients.join(', '),
             mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
@@ -298,31 +292,6 @@ export const BorderGlow: React.FC<BorderGlowProps> = ({
           }}
         />
       </div>
-
-      {/* Soft mesh-gradient tint near cursor edge */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[inherit] z-0"
-        style={{
-          background: meshGradients.join(', '),
-          maskImage: [
-            'linear-gradient(to bottom, black, black)',
-            'radial-gradient(ellipse at 50% 50%, black 42%, transparent 70%)',
-            `conic-gradient(from ${angleDeg} at center, transparent 5%, black 18%, black 82%, transparent 95%)`,
-          ].join(', '),
-          WebkitMaskImage: [
-            'linear-gradient(to bottom, black, black)',
-            'radial-gradient(ellipse at 50% 50%, black 42%, transparent 70%)',
-            `conic-gradient(from ${angleDeg} at center, transparent 5%, black 18%, black 82%, transparent 95%)`,
-          ].join(', '),
-          maskComposite: 'subtract, intersect',
-          WebkitMaskComposite: 'source-out, source-in',
-          opacity: borderOpacity * fillOpacity,
-          transition: isVisible
-            ? 'opacity 0.22s ease-out'
-            : 'opacity 0.65s ease-in-out',
-        }}
-      />
 
       {/* Ambient outer + inset edge glow */}
       <span
