@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Layers } from 'lucide-react';
+import { BorderGlow } from '../components/BorderGlow';
 
 export const FeaturedProductsSection: React.FC = () => {
   return (
@@ -32,17 +33,23 @@ export const FeaturedProductsSection: React.FC = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.55, ease: 'easeOut' }}
-          className="liquid-glass mx-auto mt-14 max-w-3xl rounded-[2rem] p-10 text-center sm:p-14"
+          className="mx-auto mt-14 max-w-3xl"
         >
-          <div className="liquid-glass-orb mx-auto flex h-16 w-16 items-center justify-center rounded-2xl text-blue-600">
-            <Layers className="h-7 w-7" />
-          </div>
-          <h3 className="mt-6 font-display text-2xl font-bold text-slate-900">
-            Our software catalogue is in preparation
-          </h3>
-          <p className="section-intro mx-auto mt-3 text-base leading-relaxed">
-            Product information will appear here when it is ready to share. No products are available to browse just yet.
-          </p>
+          <BorderGlow
+            borderRadius={32}
+            className="w-full"
+            contentClassName="p-10 text-center sm:p-14"
+          >
+            <div className="liquid-glass-orb mx-auto flex h-16 w-16 items-center justify-center rounded-2xl text-blue-600">
+              <Layers className="h-7 w-7" />
+            </div>
+            <h3 className="mt-6 font-display text-2xl font-bold text-slate-900">
+              Our software catalogue is in preparation
+            </h3>
+            <p className="section-intro mx-auto mt-3 text-base leading-relaxed">
+              Product information will appear here when it is ready to share. No products are available to browse just yet.
+            </p>
+          </BorderGlow>
         </motion.div>
       </div>
     </section>

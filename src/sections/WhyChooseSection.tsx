@@ -9,6 +9,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { WHY_CHOOSE_ITEMS } from '../data/homepage';
+import { BorderGlow } from '../components/BorderGlow';
 
 const WHY_ICONS: Record<string, React.ReactNode> = {
   'human-centered': <UserCheck className="h-6 w-6 text-blue-600" />,
@@ -45,24 +46,30 @@ export const WhyChooseSection: React.FC = () => {
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.45, delay: idx * 0.06 }}
               whileHover={{ y: -4 }}
-              className="liquid-glass group relative overflow-hidden rounded-[1.75rem] p-7 transition-shadow hover:shadow-[0_22px_50px_-16px_rgba(37,99,235,0.16)]"
+              className="group flex"
             >
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-gradient-to-br from-blue-400/15 to-violet-400/15 opacity-0 blur-xl transition-opacity duration-300 group-hover:opacity-100"
-              />
+              <BorderGlow
+                borderRadius={28}
+                className="w-full transition-shadow hover:shadow-[0_22px_50px_-16px_rgba(37,99,235,0.16)]"
+                contentClassName="flex flex-1 flex-col p-7"
+              >
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-gradient-to-br from-blue-400/15 to-violet-400/15 opacity-0 blur-xl transition-opacity duration-300 group-hover:opacity-100"
+                />
 
-              {/* Custom 3D-styled glass icon container */}
-              <div className="liquid-glass-orb flex h-14 w-14 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-105">
-                {WHY_ICONS[item.id]}
-              </div>
+                {/* Custom 3D-styled glass icon container */}
+                <div className="liquid-glass-orb flex h-14 w-14 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-105">
+                  {WHY_ICONS[item.id]}
+                </div>
 
-              <h3 className="mt-6 font-display text-xl font-bold text-slate-900">
-                {item.title}
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
-                {item.description}
-              </p>
+                <h3 className="mt-6 font-display text-xl font-bold text-slate-900">
+                  {item.title}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+                  {item.description}
+                </p>
+              </BorderGlow>
             </motion.div>
           ))}
         </div>

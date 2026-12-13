@@ -10,6 +10,7 @@ import {
   Workflow,
 } from 'lucide-react';
 import { SERVICES_SHOWCASE, type ServiceShowcaseItem } from '../data/homepage';
+import { BorderGlow } from '../components/BorderGlow';
 
 interface ServicesShowcaseSectionProps {
   onExploreService: (service: ServiceShowcaseItem) => void;
@@ -47,13 +48,18 @@ export const ServicesShowcaseSection: React.FC<ServicesShowcaseSectionProps> = (
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.5, delay }}
         whileHover={{ y: -4 }}
-        className={`liquid-glass group relative flex flex-col justify-between overflow-hidden rounded-[1.75rem] p-6 sm:p-8 transition-shadow hover:shadow-[0_24px_55px_-16px_rgba(37,99,235,0.18)] ${extraClasses}`}
+        className={`group flex ${extraClasses}`}
       >
-        {/* Subtle hover accent glow */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-gradient-to-br from-blue-400/15 via-cyan-300/10 to-violet-400/15 opacity-0 blur-2xl transition-opacity duration-300 group-hover:opacity-100"
-        />
+        <BorderGlow
+          borderRadius={28}
+          className="w-full transition-shadow hover:shadow-[0_24px_55px_-16px_rgba(37,99,235,0.18)]"
+          contentClassName="flex flex-1 flex-col justify-between p-6 sm:p-8"
+        >
+          {/* Subtle hover accent glow */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-gradient-to-br from-blue-400/15 via-cyan-300/10 to-violet-400/15 opacity-0 blur-2xl transition-opacity duration-300 group-hover:opacity-100"
+          />
 
         <div>
           <div className="flex items-center justify-between gap-3">
@@ -104,6 +110,7 @@ export const ServicesShowcaseSection: React.FC<ServicesShowcaseSectionProps> = (
             <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </button>
         </div>
+        </BorderGlow>
       </motion.article>
     );
   };

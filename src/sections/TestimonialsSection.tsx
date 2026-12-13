@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { MessageSquareQuote } from 'lucide-react';
+import { BorderGlow } from '../components/BorderGlow';
 
 interface TestimonialsSectionProps {
   onStartProject?: () => void;
@@ -27,19 +28,21 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.5 }}
-          className="liquid-glass mx-auto mt-12 max-w-2xl rounded-[2rem] p-8 text-center sm:p-12"
+          className="mx-auto mt-12 max-w-2xl"
         >
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-            <MessageSquareQuote className="h-7 w-7" />
-          </div>
+          <BorderGlow borderRadius={32} contentClassName="p-8 text-center sm:p-12">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+              <MessageSquareQuote className="h-7 w-7" />
+            </div>
 
-          <h3 className="mt-5 font-display text-2xl font-bold text-slate-900">
-            No reviews yet
-          </h3>
-          <p className="section-intro mx-auto mt-3 text-base leading-relaxed">
-            We only publish genuine customer feedback. Stories from our first
-            projects will appear here.
-          </p>
+            <h3 className="mt-5 font-display text-2xl font-bold text-slate-900">
+              No reviews yet
+            </h3>
+            <p className="section-intro mx-auto mt-3 text-base leading-relaxed">
+              We only publish genuine customer feedback. Stories from our first
+              projects will appear here.
+            </p>
+          </BorderGlow>
         </motion.div>
       </div>
     </section>

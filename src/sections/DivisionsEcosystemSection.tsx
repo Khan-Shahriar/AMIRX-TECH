@@ -11,6 +11,7 @@ import {
   Workflow,
 } from 'lucide-react';
 import { DIVISIONS, type DivisionId } from '../data/homepage';
+import { BorderGlow } from '../components/BorderGlow';
 
 interface DivisionsEcosystemSectionProps {
   selectedDivisionId: DivisionId | null;
@@ -533,8 +534,8 @@ export const DivisionsEcosystemSection: React.FC<
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
                   transition={{ duration: 0.28, ease: 'easeOut' }}
-                  className="liquid-glass rounded-[2rem] p-7 sm:p-9"
                 >
+                  <BorderGlow borderRadius={32} contentClassName="p-7 sm:p-9">
                   <div className="flex items-center justify-between gap-4">
                     <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-sm border border-blue-100">
                       {DIVISION_ICONS[activeDivision.id]}
@@ -579,6 +580,7 @@ export const DivisionsEcosystemSection: React.FC<
                       {DIVISIONS.length}
                     </span>
                   </div>
+                  </BorderGlow>
                 </motion.div>
               ) : (
                 <motion.div
@@ -587,17 +589,18 @@ export const DivisionsEcosystemSection: React.FC<
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
                   transition={{ duration: 0.28, ease: 'easeOut' }}
-                  className="liquid-glass rounded-[2rem] p-7 sm:p-9"
                 >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-sm border border-blue-100 text-blue-600">
-                    <Sparkles className="h-5 w-5" />
-                  </div>
-                  <h3 className="mt-5 font-display text-2xl font-bold text-slate-900">
-                    Choose a division
-                  </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
-                    Select a division to preview its focus and capabilities.
-                  </p>
+                  <BorderGlow borderRadius={32} contentClassName="p-7 sm:p-9">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-sm border border-blue-100 text-blue-600">
+                      <Sparkles className="h-5 w-5" />
+                    </div>
+                    <h3 className="mt-5 font-display text-2xl font-bold text-slate-900">
+                      Choose a division
+                    </h3>
+                    <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+                      Select a division to preview its focus and capabilities.
+                    </p>
+                  </BorderGlow>
                 </motion.div>
               )}
             </AnimatePresence>

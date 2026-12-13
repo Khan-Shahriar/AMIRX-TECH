@@ -1,5 +1,6 @@
 import React from 'react';
 import { BookOpen } from 'lucide-react';
+import { BorderGlow } from '../components/BorderGlow';
 
 export const InsightsSection: React.FC = () => {
   return (
@@ -20,7 +21,11 @@ export const InsightsSection: React.FC = () => {
           </div>
         </div>
 
-        <div className="mx-auto mt-12 max-w-2xl rounded-[1.5rem] border border-blue-100/80 bg-white/70 px-6 py-8 text-center shadow-sm sm:px-10">
+        <BorderGlow
+          borderRadius={24}
+          className="mx-auto mt-12 max-w-2xl"
+          contentClassName="px-6 py-8 text-center sm:px-10"
+        >
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-700">
             <BookOpen className="h-6 w-6" />
           </div>
@@ -30,7 +35,7 @@ export const InsightsSection: React.FC = () => {
           <p className="section-intro mx-auto mt-2 text-sm leading-relaxed">
             There are no published articles yet. Check back for future AMRIX Tech updates and technology insights.
           </p>
-        </div>
+        </BorderGlow>
       </div>
     </section>
   );

@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, Mail } from 'lucide-react';
 import { LiquidGlassArtwork } from '../components/LiquidGlassArtwork';
+import { BorderGlow } from '../components/BorderGlow';
 
 interface FinalCtaSectionProps {
   onStartProject: () => void;
@@ -28,7 +29,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="liquid-glass overflow-hidden rounded-[2.5rem] p-8 sm:p-12 lg:p-16">
+        <BorderGlow borderRadius={40} contentClassName="p-8 sm:p-12 lg:p-16">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             {/* Left Copy & Buttons */}
             <motion.div
@@ -74,7 +75,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
               <LiquidGlassArtwork variant="cta" />
             </div>
           </div>
-        </div>
+        </BorderGlow>
       </div>
     </section>
   );

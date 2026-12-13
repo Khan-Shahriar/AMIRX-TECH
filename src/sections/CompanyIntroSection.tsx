@@ -304,7 +304,7 @@ export const CompanyIntroSection = forwardRef<HTMLElement>((_, forwardedRef) => 
       }}
     >
       {/* Sticky full-screen stage: background stays completely still, only text moves */}
-      <div className="sticky top-0 z-[2] h-screen w-full overflow-x-clip">
+      <div className="sticky top-0 z-[2] h-screen w-full">
         {/* Completely still background ambient layer inside the sticky stage */}
         <div
           aria-hidden="true"
@@ -332,7 +332,7 @@ export const CompanyIntroSection = forwardRef<HTMLElement>((_, forwardedRef) => 
         </div>
 
         {/* Stacked text scenes (position: absolute), all real semantic headings & paragraphs in reading order */}
-        <div className="relative z-10 mx-auto h-full w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="relative mx-auto h-full w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           {STORY_SCENES.map((scene, i) => {
             const isClosing = Boolean(scene.closing);
             return (

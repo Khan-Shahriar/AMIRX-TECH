@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Check, Send } from 'lucide-react';
 import { BrandMark } from '../components/BrandMark';
+import { BorderGlow } from '../components/BorderGlow';
 import { isApiConfigured } from '../config/env';
 import { DIVISIONS, SERVICES_SHOWCASE, WHY_CHOOSE_ITEMS } from '../data/homepage';
 import { platformApi } from '../lib/platformApi';
@@ -58,14 +59,14 @@ export const AboutPage: React.FC = () => (
   >
     <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
       {WHY_CHOOSE_ITEMS.map((item) => (
-        <div key={item.id} className="liquid-glass rounded-3xl p-7">
+        <BorderGlow key={item.id} borderRadius={24} contentClassName="p-7">
           <h2 className="font-display text-xl font-bold text-slate-900">
             {item.title}
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-slate-600">
             {item.description}
           </p>
-        </div>
+        </BorderGlow>
       ))}
     </div>
   </PublicPageShell>
@@ -79,7 +80,7 @@ export const DivisionsPage: React.FC = () => (
   >
     <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
       {DIVISIONS.map((div) => (
-        <div key={div.id} className="liquid-glass rounded-3xl p-8">
+        <BorderGlow key={div.id} borderRadius={24} contentClassName="p-8">
           <h2 className="font-display text-2xl font-bold text-slate-900">
             {div.name}
           </h2>
@@ -92,7 +93,7 @@ export const DivisionsPage: React.FC = () => (
               </li>
             ))}
           </ul>
-        </div>
+        </BorderGlow>
       ))}
     </div>
   </PublicPageShell>
@@ -106,7 +107,7 @@ export const ServicesPage: React.FC = () => (
   >
     <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
       {SERVICES_SHOWCASE.map((service) => (
-        <div key={service.id} className="liquid-glass rounded-3xl p-7">
+        <BorderGlow key={service.id} borderRadius={24} contentClassName="p-7">
           <span className="eyebrow-badge text-blue-600">
             {service.divisionLabel}
           </span>
@@ -114,7 +115,7 @@ export const ServicesPage: React.FC = () => (
             {service.title}
           </h2>
           <p className="mt-2 text-sm text-slate-600">{service.description}</p>
-        </div>
+        </BorderGlow>
       ))}
     </div>
   </PublicPageShell>
