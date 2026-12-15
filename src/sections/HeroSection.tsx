@@ -55,8 +55,8 @@ export const HeroSection: React.FC = () => {
               transition={{ duration: 0.55, delay: 0.12, ease: 'easeOut' }}
               className="block"
             >
-              Technology{' '}
-              <span className="text-gradient-amrix">Designed Around</span>
+              Intelligent{' '}
+              <span className="text-gradient-amrix">Software,</span>
             </motion.span>
             <motion.span
               initial={{ opacity: 0, y: 22 }}
@@ -64,7 +64,7 @@ export const HeroSection: React.FC = () => {
               transition={{ duration: 0.55, delay: 0.24, ease: 'easeOut' }}
               className="block"
             >
-              Your Life.
+              Built Around Your Life.
             </motion.span>
           </h1>
 
@@ -75,9 +75,9 @@ export const HeroSection: React.FC = () => {
             transition={{ duration: 0.55, delay: 0.36, ease: 'easeOut' }}
             className="section-intro mt-6 text-base leading-relaxed sm:text-lg"
           >
-            We create intelligent software, innovative applications and connected
-            experiences that make everyday life smarter, simpler and more
-            productive.
+            Custom-built software and everyday digital products—spanning web,
+            desktop, automation, smart home, and AI—designed to simplify how you
+            live and work.
           </motion.p>
 
           {/* 4. CTA buttons appear */}
@@ -91,7 +91,7 @@ export const HeroSection: React.FC = () => {
               href="#divisions"
               className="inline-flex items-center gap-2.5 rounded-full bg-gradient-amrix px-7 py-3.5 text-[15px] font-semibold text-white shadow-lg shadow-blue-600/25 transition-all hover:scale-[1.02] hover:shadow-xl hover:shadow-blue-600/30 active:scale-[0.98]"
             >
-              Explore Solutions
+              Explore Divisions
               <ArrowRight className="h-4 w-4" />
             </a>
 
@@ -100,7 +100,7 @@ export const HeroSection: React.FC = () => {
               className="liquid-glass inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-[15px] font-semibold text-slate-800 transition-all hover:border-blue-300 hover:text-blue-700"
             >
               <Layers className="h-4 w-4 text-blue-600" />
-              Our Products
+              Browse Products
             </a>
           </motion.div>
 

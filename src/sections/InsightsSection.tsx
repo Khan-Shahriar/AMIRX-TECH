@@ -28,10 +28,10 @@ export const InsightsSection: React.FC = () => {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <span className="eyebrow-badge text-cyan-600">Insights</span>
+            <span className="eyebrow-badge text-cyan-600">INSIGHTS &amp; UPDATES</span>
             <h2 className="mt-3 font-display text-slate-900">
-              Latest news &amp;{' '}
-              <span className="text-gradient-amrix">insights.</span>
+              Engineering notes, product news,{' '}
+              <span className="text-gradient-amrix">and tech guides.</span>
             </h2>
           </div>
         </div>
@@ -67,11 +67,11 @@ export const InsightsSection: React.FC = () => {
               <BookOpen className="h-6 w-6" />
             </div>
             <h3 className="mt-5 font-display text-xl font-bold text-slate-900">
-              New insights are on the way
+              First articles publishing soon.
             </h3>
             <p className="section-intro mx-auto mt-2 text-sm leading-relaxed">
-              There are no published articles yet. Check back for future AMRIX
-              Tech updates and technology insights.
+              We’re preparing product updates, automation guides, and
+              behind-the-scenes engineering stories. Check back soon.
             </p>
           </BorderGlow>
         )}

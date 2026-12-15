@@ -207,7 +207,7 @@ export const Header: React.FC<HeaderProps> = ({
           <div ref={accountRef} className="relative">
             <button
               type="button"
-              aria-label="Account menu"
+              aria-label="Customer Login"
               aria-expanded={accountOpen}
               aria-haspopup="menu"
               onClick={() => setAccountOpen((prev) => !prev)}
@@ -300,7 +300,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={onOpenProjectModal}
             className="hidden sm:inline-flex items-center justify-center rounded-full bg-gradient-amrix px-5 py-2.5 text-[15px] font-semibold text-white shadow-md shadow-blue-600/20 transition-all hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-600/30 active:scale-[0.98]"
           >
-            Start a Project
+            Get a Quote
           </button>
 
           {/* Mobile Hamburger */}
@@ -406,7 +406,7 @@ export const Header: React.FC<HeaderProps> = ({
                   }}
                   className="w-full rounded-full bg-gradient-amrix px-5 py-3 text-center text-[15px] font-semibold text-white shadow-md shadow-blue-600/20"
                 >
-                  Start a Project
+                  Get a Quote
                 </button>
               </div>
             </nav>

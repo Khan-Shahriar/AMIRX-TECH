@@ -30,16 +30,16 @@ export const FeaturedProductsSection: React.FC = () => {
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <span className="eyebrow-badge text-cyan-600">
-              Featured Products
+              AMRIX PRODUCTS
             </span>
             <h2 className="mt-3 font-display text-slate-900">
-              Our own{' '}
-              <span className="text-gradient-amrix">software products.</span>
+              Proprietary software{' '}
+              <span className="text-gradient-amrix">built for everyday life.</span>
             </h2>
             <p className="section-intro mt-4 text-base leading-relaxed sm:text-lg">
-              Discover software designed to make everyday tasks easier,
-              improve productivity, and bring intelligent technology into daily
-              life.
+              Alongside custom development, we build and publish our own
+              commercial apps for productivity, automation, and intelligent
+              living.
             </p>
           </div>
         </div>
@@ -83,11 +83,11 @@ export const FeaturedProductsSection: React.FC = () => {
                 <Layers className="h-7 w-7" />
               </div>
               <h3 className="mt-6 font-display text-2xl font-bold text-slate-900">
-                Our software catalogue is in preparation
+                Launching Soon — Our First Software Lineup
               </h3>
               <p className="section-intro mx-auto mt-3 text-base leading-relaxed">
-                Product information will appear here when it is ready to share.
-                No products are available to browse just yet.
+                Our flagship commercial products are currently in development.
+                Check back soon as we prepare to unveil our first releases.
               </p>
             </BorderGlow>
           </motion.div>

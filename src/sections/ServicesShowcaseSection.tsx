@@ -128,7 +128,7 @@ export const ServicesShowcaseSection: React.FC<ServicesShowcaseSectionProps> = (
             onClick={() => onExploreService(service)}
             className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-blue-700 transition-colors hover:text-violet-700"
           >
-            Discuss This Service
+            Request a Quote
             <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </button>
         </div>
@@ -146,15 +146,15 @@ export const ServicesShowcaseSection: React.FC<ServicesShowcaseSectionProps> = (
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <span className="eyebrow-badge text-blue-600">
-              Services Showcase
+              OUR SERVICES
             </span>
             <h2 className="mt-3 font-display text-slate-900">
-              Services built{' '}
-              <span className="text-gradient-amrix">around you.</span>
+              Custom software,{' '}
+              <span className="text-gradient-amrix">built around your goals.</span>
             </h2>
           </div>
           <p className="section-intro text-sm leading-relaxed sm:text-base">
-            Explore practical software and technology solutions designed around your goals, challenges, and everyday needs.
+            Tell us what you need—we design and engineer practical solutions tailored to how you work and live.
           </p>
         </div>
 

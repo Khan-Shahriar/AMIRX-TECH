@@ -32,7 +32,8 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
           <div className="lg:col-span-4">
             <BrandMark showTagline />
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-slate-600">
-              Software, automation, smart home and AI, designed around people.
+              Custom software, personal apps, automation, smart home, and
+              AI—engineered for everyday life.
             </p>
           </div>
 

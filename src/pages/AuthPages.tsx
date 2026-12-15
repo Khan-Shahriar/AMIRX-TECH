@@ -150,18 +150,19 @@ export const LoginPage: React.FC = () => {
         <div className="liquid-glass rounded-[2rem] p-8">
           <BrandMark />
           <h1 className="mt-6 font-display text-2xl font-bold text-slate-900">
-            Sign in to Customer Portal
+            Welcome Back
           </h1>
           <p className="mt-2 text-sm text-slate-600">
-            Access your projects, licenses, downloads, and support tickets.
+            Sign in to track your projects, manage licenses, download software,
+            and reach support.
           </p>
 
           {!apiReady && (
             <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/90 p-3.5 text-xs text-amber-800">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
               <span>
-                Backend API (<code>VITE_API_BASE_URL</code>) is not connected in
-                this static environment.
+                The AMRIX Tech Customer Portal is launching soon. Account
+                sign-in and registration will be available shortly.
               </span>
             </div>
           )}
@@ -280,15 +281,19 @@ export const RegisterPage: React.FC = () => {
         <div className="liquid-glass rounded-[2rem] p-8">
           <BrandMark />
           <h1 className="mt-6 font-display text-2xl font-bold text-slate-900">
-            Create AMRIX Tech Account
+            Create Your AMRIX Tech Account
           </h1>
+          <p className="mt-2 text-sm text-slate-600">
+            Manage your software licenses, project inquiries, and downloads in
+            one place.
+          </p>
 
           {!apiReady && (
             <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/90 p-3.5 text-xs text-amber-800">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
               <span>
-                Backend API (<code>VITE_API_BASE_URL</code>) is not connected in
-                this static environment.
+                The AMRIX Tech Customer Portal is launching soon. Account
+                sign-in and registration will be available shortly.
               </span>
             </div>
           )}

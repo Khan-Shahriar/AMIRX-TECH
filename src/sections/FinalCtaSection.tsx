@@ -40,13 +40,13 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
               className="lg:col-span-7"
             >
               <h2 className="mt-5 font-display text-slate-900">
-                Let’s build something{' '}
-                <span className="text-gradient-amrix">extraordinary.</span>
+                Have an idea?{' '}
+                <span className="text-gradient-amrix">Let’s build it together.</span>
               </h2>
 
               <p className="section-intro mt-5 text-base leading-relaxed sm:text-lg">
-                Turn your ideas into practical software products and intelligent
-                technology experiences with AMRIX Tech.
+                Share your vision with our team and get a clear plan, timeline,
+                and quote—or explore our growing software ecosystem.
               </p>
 
               <div className="mt-9 flex flex-wrap items-center gap-4">
@@ -55,7 +55,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                   onClick={onStartProject}
                   className="inline-flex items-center gap-2.5 rounded-full bg-gradient-amrix px-7 py-3.5 text-[15px] font-semibold text-white shadow-lg shadow-blue-600/25 transition-all hover:scale-[1.02] hover:shadow-xl"
                 >
-                  Start a Project
+                  Request a Quote
                   <ArrowRight className="h-4 w-4" />
                 </button>
 

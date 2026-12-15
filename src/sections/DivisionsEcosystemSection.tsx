@@ -261,11 +261,11 @@ export const DivisionsEcosystemSection: React.FC<
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="mt-4 font-display text-slate-900">
-            Five divisions.{' '}
-            <span className="text-gradient-amrix">One ecosystem.</span>
+            Five Specialized Divisions.{' '}
+            <span className="text-gradient-amrix">One Brand.</span>
           </h2>
           <p className="section-intro mx-auto mt-4 text-base sm:text-lg">
-            Hover, focus or tap a division to explore it.
+            Select a division below to explore its services and capabilities.
           </p>
         </div>
 
@@ -647,9 +647,6 @@ export const DivisionsEcosystemSection: React.FC<
                     <h3 className="mt-5 font-display text-2xl font-bold text-slate-900">
                       Choose a division
                     </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
-                      Select a division to preview its focus and capabilities.
-                    </p>
                   </BorderGlow>
                 </motion.div>
               )}

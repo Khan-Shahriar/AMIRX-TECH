@@ -120,20 +120,20 @@ const InquiryDialogBody: React.FC<InquiryDialogBodyProps> = ({
             <div className="mb-6">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
                 <Sparkles className="h-3.5 w-3.5" />
-                {initialMode === 'project' ? 'Project Inquiry' : 'Contact AMRIX Tech'}
+                {initialMode === 'project' ? 'Request a Quote' : 'Contact Us'}
               </span>
               <h2
                 id="project-inquiry-title"
                 className="mt-3 font-display text-2xl font-bold text-slate-900"
               >
                 {initialMode === 'project'
-                  ? 'Start a Project with AMRIX Tech'
-                  : 'Get in Touch with Us'}
+                  ? 'Tell Us About Your Project'
+                  : 'How Can We Help?'}
               </h2>
               <p className="mt-1.5 text-sm text-slate-600">
                 {initialMode === 'project'
-                  ? 'Tell us about the solution you would like to explore.'
-                  : 'Send a general message to the AMRIX Tech team.'}
+                  ? 'Share what you’d like to build, and our team will follow up with next steps and an estimate.'
+                  : 'Have a question about our divisions, products, or support? Send us a message and we’ll respond promptly.'}
               </p>
             </div>
 
@@ -239,8 +239,8 @@ const InquiryDialogBody: React.FC<InquiryDialogBodyProps> = ({
                       ? 'Submit Inquiry'
                       : 'Send Message'
                     : initialMode === 'project'
-                      ? 'Preview Inquiry'
-                      : 'Prepare Message'}
+                      ? 'Submit Project Inquiry'
+                      : 'Send Message'}
               </button>
             </form>
           </>

@@ -23,11 +23,11 @@ const STORY_SCENES: StoryScene[] = [
     label: 'Our vision',
     accentClass: 'text-blue-600',
     lines: [
-      { text: 'Technology should make' },
-      { text: 'life better,' },
-      { text: 'not more complicated.', accent: true },
+      { text: 'Technology should' },
+      { text: 'simplify life,' },
+      { text: 'not complicate it.', accent: true },
     ],
-    body: 'We build software that is useful, accessible and meaningful to the people who use it every day.',
+    body: 'We design intuitive, reliable software built for real people and everyday use.',
   },
   {
     id: 'create',
@@ -35,10 +35,10 @@ const STORY_SCENES: StoryScene[] = [
     label: 'What we create',
     accentClass: 'text-cyan-600',
     lines: [
-      { text: 'Five divisions,' },
-      { text: 'one connected ecosystem.', accent: true },
+      { text: 'Five divisions.' },
+      { text: 'One unified ecosystem.', accent: true },
     ],
-    body: 'Web & mobile, personal software, automation, smart home and AI. Each stands alone and works better together.',
+    body: 'Web & Mobile, Personal Software, Automation, Smart Home, and AI—powerful individually, seamless together.',
   },
   {
     id: 'approach',
@@ -46,10 +46,10 @@ const STORY_SCENES: StoryScene[] = [
     label: 'Our approach',
     accentClass: 'text-violet-600',
     lines: [
-      { text: 'From an idea to a' },
-      { text: 'practical product.', accent: true },
+      { text: 'From idea to' },
+      { text: 'everyday software.', accent: true },
     ],
-    body: 'We turn ideas into software products and customized solutions shaped around how you actually live and work.',
+    body: 'Whether we’re launching our own commercial products or building a custom solution for you, everything starts with how you actually live and work.',
   },
   {
     id: 'purpose',
@@ -60,6 +60,7 @@ const STORY_SCENES: StoryScene[] = [
       { text: 'Technology that' },
       { text: 'fits your life.', accent: true },
     ],
+    body: 'Global-grade engineering, crafted for individual users everywhere.',
     closing: true,
   },
 ];

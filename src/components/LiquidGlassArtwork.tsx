@@ -216,25 +216,6 @@ export const LiquidGlassArtwork: React.FC<LiquidGlassArtworkProps> = ({
         >
           <div className="absolute left-4 top-3.5 h-6 w-10 rounded-full bg-white/85 blur-[2px] -rotate-25" />
         </motion.div>
-
-        {/* Floating micro-pill glass element */}
-        <motion.div
-          style={reducedMotion ? undefined : { x: layer2X, y: layer1Y }}
-          animate={
-            reducedMotion
-              ? undefined
-              : {
-                  y: [-6, 10, -6],
-                }
-          }
-          transition={{ duration: 7.2, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
-          className="liquid-glass absolute bottom-[22%] right-[8%] z-20 flex items-center gap-2.5 rounded-2xl px-4 py-2.5"
-        >
-          <span className="h-2.5 w-2.5 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 shadow-sm shadow-cyan-400/60" />
-          <span className="text-xs font-semibold tracking-wide text-slate-700">
-            5 Connected Divisions
-          </span>
-        </motion.div>
       </motion.div>
     </div>
   );

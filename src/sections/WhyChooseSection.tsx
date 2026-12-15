@@ -29,11 +29,11 @@ export const WhyChooseSection: React.FC = () => {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <span className="eyebrow-badge text-blue-600">
-            Why Choose AMRIX Tech?
+            WHY AMRIX TECH
           </span>
           <h2 className="mt-3 font-display text-slate-900">
-            Why choose{' '}
-            <span className="text-gradient-amrix">AMRIX Tech?</span>
+            Built for real people,{' '}
+            <span className="text-gradient-amrix">engineered for the future.</span>
           </h2>
         </div>
 
