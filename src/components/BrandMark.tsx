@@ -14,7 +14,7 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
   showTagline = false,
 }) => {
   const isIcon = variant === 'icon';
-  const src = isIcon ? '/images/amrix-icon.png' : '/images/amrix-logo.png';
+  const src = isIcon ? '/assets/brand/amrix-app-icon.png' : '/images/amrix-logo.png';
   const defaultImgClass = isIcon
     ? 'h-8 w-8 select-none object-contain'
     : 'h-8 w-auto select-none object-contain sm:h-9';
