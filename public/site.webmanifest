@@ -1,0 +1,21 @@
+{
+  "name": "AMRIX Tech",
+  "short_name": "AMRIX Tech",
+  "description": "Technology That Fits Your Life.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FBFF",
+  "theme_color": "#F8FBFF",
+  "icons": [
+    {
+      "src": "/images/amrix-icon.png?v=2",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/images/amrix-icon.png?v=2",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

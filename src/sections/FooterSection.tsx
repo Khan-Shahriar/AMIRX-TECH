@@ -30,7 +30,10 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12">
           {/* Brand Block */}
           <div className="lg:col-span-4">
-            <BrandMark showTagline />
+            <BrandMark
+              showTagline
+              imgClassName="h-7 w-auto select-none object-contain sm:h-8"
+            />
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-slate-600">
               Custom software, personal apps, automation, smart home, and
               AI—engineered for everyday life.

@@ -102,11 +102,11 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Left: AMRIX Tech Logo */}
         <a
-          href="#hero"
+          href="/"
           aria-label="AMRIX Tech Home"
-          className="rounded-lg transition-opacity hover:opacity-90"
+          className="inline-flex items-center transition-opacity hover:opacity-90"
         >
-          <BrandMark />
+          <BrandMark imgClassName="h-8 w-auto select-none object-contain md:h-9" />
         </a>
 
         {/* Center: Main Navigation (Desktop) */}
