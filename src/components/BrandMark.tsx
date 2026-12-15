@@ -14,17 +14,18 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
   showTagline = false,
 }) => {
   const isIcon = variant === 'icon';
-  const src = isIcon ? '/assets/brand/amrix-app-icon.png' : '/images/amrix-logo.png';
+  const src = isIcon ? '/assets/brand/amrix-app-icon.png' : '/images/amrix-logo.svg';
   const defaultImgClass = isIcon
     ? 'h-8 w-8 select-none object-contain'
-    : 'h-8 w-auto select-none object-contain sm:h-9';
+    : 'h-8 w-auto max-w-[190px] select-none object-contain sm:h-9 sm:max-w-[220px]';
 
   return (
-    <div className={`inline-flex flex-col items-start ${className}`}>
+    <div className={`inline-flex min-w-0 flex-col items-start ${className}`}>
       <img
         src={src}
         alt="AMRIX Tech"
         draggable={false}
+        decoding="async"
         className={imgClassName ?? defaultImgClass}
       />
       {showTagline && (
