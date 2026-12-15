@@ -8,14 +8,10 @@
   "theme_color": "#F8FBFF",
   "icons": [
     {
-      "src": "/images/amrix-icon.png?v=2",
+      "src": "/assets/brand/amrix-app-icon.png",
       "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "/images/amrix-icon.png?v=2",
-      "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
