@@ -12,7 +12,7 @@ import fastifyRateLimit from '@fastify/rate-limit';
 import { AppModule } from './app.module';
 import { GlobalHttpExceptionFilter } from './common/filters/http-exception.filter';
 import { ResponseEnvelopeInterceptor } from './common/interceptors/response.interceptor';
-import { loadEnv } from './config/env';
+import { loadEnv, resolveTrustProxy } from './config/env';
 
 async function bootstrap() {
   const env = loadEnv();
@@ -20,7 +20,11 @@ async function bootstrap() {
 
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
-    new FastifyAdapter({ logger: env.NODE_ENV !== 'test' })
+    new FastifyAdapter({
+      logger: env.NODE_ENV !== 'test',
+      trustProxy: resolveTrustProxy(env.TRUST_PROXY_HOPS),
+    }),
+    { rawBody: true }
   );
 
   await app.register(fastifyCookie);
@@ -47,14 +51,16 @@ async function bootstrap() {
   app.useGlobalInterceptors(new ResponseEnvelopeInterceptor());
   app.enableShutdownHooks();
 
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('AMRIX Tech API')
-    .setDescription('AMRIX Tech Platform REST API v1')
-    .setVersion('1.0')
-    .addBearerAuth()
-    .build();
-  const document = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('api/docs', app, document);
+  if (env.NODE_ENV !== 'production') {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('AMRIX Tech API')
+      .setDescription('AMRIX Tech Platform REST API v1')
+      .setVersion('1.0')
+      .addBearerAuth()
+      .build();
+    const document = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup('api/docs', app, document);
+  }
 
   await app.listen(env.PORT, '0.0.0.0');
   logger.log(`AMRIX Tech API listening on port ${env.PORT}`);

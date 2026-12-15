@@ -1,255 +1,108 @@
-import { apiRequest } from './apiClient';
+import { adminApi } from './api/adminApi';
+import { authApi } from './api/authApi';
+import { portalApi } from './api/portalApi';
+import type {
+  AdminOverviewStats,
+  AdminUserRecord,
+  ApiSuccessEnvelope,
+  AuditLogRecord,
+  InquiryPayload,
+  InquiryRecord,
+  LicenseSummary,
+  OrderSummary,
+  ProfileUpdatePayload,
+  ProjectSummary,
+  SessionRecord,
+  SupportTicketSummary,
+} from './api/types';
 
-export interface InquiryPayload {
-  name: string;
-  email: string;
-  divisionSlug?: string;
-  serviceTitle?: string;
-  summary: string;
+export type {
+  AdminOverviewStats,
+  AdminUserRecord,
+  AuditLogRecord,
+  InquiryPayload,
+  InquiryRecord,
+  LicenseSummary,
+  OrderSummary,
+  ProjectSummary,
+  SessionRecord,
+  SupportTicketSummary,
+};
+
+async function wrapEnvelope<T>(
+  promise: Promise<T>
+): Promise<ApiSuccessEnvelope<T>> {
+  return { success: true, data: await promise };
 }
 
-export interface InquiryRecord {
-  id: string;
-  name: string;
-  email: string;
-  divisionSlug: string | null;
-  serviceTitle: string | null;
-  summary: string;
-  status: string;
-  createdAt: string;
-  quotations: {
-    id: string;
-    amountCents: number;
-    currency: string;
-    scopeNotes: string;
-    status: string;
-  }[];
-}
-
-export interface ProjectSummary {
-  id: string;
-  title: string;
-  summary: string;
-  status: string;
-  progress: number;
-  updatedAt: string;
-}
-
-export interface SupportTicketSummary {
-  id: string;
-  subject: string;
-  category: string;
-  priority: string;
-  status: string;
-  createdAt: string;
-}
-
-export interface LicenseSummary {
-  id: string;
-  licenseKey: string;
-  status: string;
-  maxActivations: number;
-  product: {
-    name: string;
-    releases?: { id: string; version: string; platform: string }[];
-  };
-}
-
-export interface OrderSummary {
-  id: string;
-  totalCents: number;
-  currency: string;
-  status: string;
-  createdAt: string;
-  invoice?: { invoiceNumber: string } | null;
-}
-
-export interface SessionRecord {
-  id: string;
-  ipAddress: string | null;
-  userAgent: string | null;
-  createdAt: string;
-  expiresAt: string;
-}
-
-export interface AdminOverviewStats {
-  users: number;
-  inquiries: number;
-  projects: number;
-  orders: number;
-  tickets: number;
-}
-
-export interface AdminUserRecord {
-  id: string;
-  email: string;
-  emailVerified: boolean;
-  status: string;
-  createdAt: string;
-  profile: { fullName: string; company: string | null } | null;
-  roles: { role: { slug: string; name: string } }[];
-}
-
-export interface AuditLogRecord {
-  id: string;
-  actorId: string | null;
-  action: string;
-  targetType: string;
-  targetId: string | null;
-  createdAt: string;
-}
-
+/**
+ * Backward-compatibility facade preserving the legacy `{ data }` envelope
+ * shape expected by existing portal, admin, and auth callers while delegating
+ * to the domain-organized `authApi`, `portalApi`, and `adminApi` modules.
+ */
 export const platformApi = {
-  verifyEmail: (token: string) =>
-    apiRequest<{ data: { verified: boolean } }>('/auth/verify-email', {
-      method: 'POST',
-      body: JSON.stringify({ token }),
-    }),
+  verifyEmail: (token: string) => wrapEnvelope(authApi.verifyEmail(token)),
 
   forgotPassword: (email: string) =>
-    apiRequest<{ data: { accepted: boolean; message: string } }>(
-      '/auth/forgot-password',
-      { method: 'POST', body: JSON.stringify({ email }) }
-    ),
+    wrapEnvelope(authApi.forgotPassword(email)),
 
   resetPassword: (token: string, newPassword: string) =>
-    apiRequest<{ data: { reset: boolean } }>('/auth/reset-password', {
-      method: 'POST',
-      body: JSON.stringify({ token, newPassword }),
-    }),
+    wrapEnvelope(authApi.resetPassword(token, newPassword)),
 
-  listSessions: () =>
-    apiRequest<{ data: SessionRecord[] }>('/auth/sessions', {
-      credentials: 'include',
-    }),
+  listSessions: () => wrapEnvelope(authApi.listSessions()),
 
-  revokeSession: (id: string) =>
-    apiRequest<{ data: { revoked: boolean } }>(`/auth/sessions/${id}`, {
-      method: 'DELETE',
-      credentials: 'include',
-    }),
+  revokeSession: (id: string) => wrapEnvelope(authApi.revokeSession(id)),
 
-  updateProfile: (payload: {
-    fullName?: string;
-    phone?: string;
-    company?: string;
-    country?: string;
-  }) =>
-    apiRequest('/auth/profile', {
-      method: 'PATCH',
-      credentials: 'include',
-      body: JSON.stringify(payload),
-    }),
+  updateProfile: (payload: ProfileUpdatePayload) =>
+    wrapEnvelope(authApi.updateProfile(payload)),
 
   submitInquiry: (payload: InquiryPayload) =>
-    apiRequest<{ data: { id: string } }>('/inquiries', {
-      method: 'POST',
-      credentials: 'include',
-      body: JSON.stringify(payload),
-    }),
+    wrapEnvelope(portalApi.submitInquiry(payload)),
 
-  listMyInquiries: () =>
-    apiRequest<{ data: InquiryRecord[] }>('/inquiries/mine', {
-      credentials: 'include',
-    }),
+  listMyInquiries: () => wrapEnvelope(portalApi.listMyInquiries()),
 
   acceptQuotation: (quotationId: string) =>
-    apiRequest(`/inquiries/quotations/${quotationId}/accept`, {
-      method: 'POST',
-      credentials: 'include',
-    }),
+    wrapEnvelope(portalApi.acceptQuotation(quotationId)),
 
-  listMyProjects: () =>
-    apiRequest<{ data: ProjectSummary[] }>('/projects/mine', {
-      credentials: 'include',
-    }),
+  listMyProjects: () => wrapEnvelope(portalApi.listMyProjects()),
 
-  listMyTickets: () =>
-    apiRequest<{ data: SupportTicketSummary[] }>('/support/tickets/mine', {
-      credentials: 'include',
-    }),
+  listMyTickets: () => wrapEnvelope(portalApi.listMyTickets()),
 
   createTicket: (payload: {
     subject: string;
     category: string;
     priority: string;
     message: string;
-  }) =>
-    apiRequest<{ data: SupportTicketSummary }>('/support/tickets', {
-      method: 'POST',
-      credentials: 'include',
-      body: JSON.stringify(payload),
-    }),
+  }) => wrapEnvelope(portalApi.createTicket(payload)),
 
-  listMyLicenses: () =>
-    apiRequest<{ data: LicenseSummary[] }>('/licenses/mine', {
-      credentials: 'include',
-    }),
+  listMyLicenses: () => wrapEnvelope(portalApi.listMyLicenses()),
 
   getSignedDownloadUrl: (releaseId: string) =>
-    apiRequest<{
-      data: { releaseId: string; version: string; signedToken: string };
-    }>(`/licenses/downloads/${releaseId}/url`, {
-      credentials: 'include',
-    }),
+    wrapEnvelope(portalApi.getSignedDownloadUrl(releaseId)),
 
-  listMyOrders: () =>
-    apiRequest<{ data: OrderSummary[] }>('/commerce/orders/mine', {
-      credentials: 'include',
-    }),
+  listMyOrders: () => wrapEnvelope(portalApi.listMyOrders()),
 
-  getAdminOverview: () =>
-    apiRequest<{ data: AdminOverviewStats }>('/admin/overview', {
-      credentials: 'include',
-    }),
+  getAdminOverview: () => wrapEnvelope(adminApi.getOverview()),
 
-  listAllInquiries: () =>
-    apiRequest<{ data: InquiryRecord[] }>('/inquiries', {
-      credentials: 'include',
-    }),
+  listAllInquiries: () => wrapEnvelope(adminApi.listAllInquiries()),
 
   createQuotation: (
     inquiryId: string,
     amountCents: number,
     scopeNotes: string
-  ) =>
-    apiRequest(`/inquiries/${inquiryId}/quotations`, {
-      method: 'POST',
-      credentials: 'include',
-      body: JSON.stringify({ amountCents, scopeNotes }),
-    }),
+  ) => wrapEnvelope(adminApi.createQuotation(inquiryId, amountCents, scopeNotes)),
 
-  listAllProjects: () =>
-    apiRequest<{ data: ProjectSummary[] }>('/projects', {
-      credentials: 'include',
-    }),
+  listAllProjects: () => wrapEnvelope(adminApi.listAllProjects()),
 
   updateProject: (id: string, data: { status?: string; progress?: number }) =>
-    apiRequest(`/projects/${id}`, {
-      method: 'PATCH',
-      credentials: 'include',
-      body: JSON.stringify(data),
-    }),
+    wrapEnvelope(adminApi.updateProject(id, data)),
 
-  listAllTickets: () =>
-    apiRequest<{ data: SupportTicketSummary[] }>('/support/tickets', {
-      credentials: 'include',
-    }),
+  listAllTickets: () => wrapEnvelope(adminApi.listAllTickets()),
 
   updateTicketStatus: (id: string, status: string) =>
-    apiRequest(`/support/tickets/${id}/status`, {
-      method: 'PATCH',
-      credentials: 'include',
-      body: JSON.stringify({ status }),
-    }),
+    wrapEnvelope(adminApi.updateTicketStatus(id, status)),
 
-  listAllUsers: () =>
-    apiRequest<{ data: AdminUserRecord[] }>('/admin/users', {
-      credentials: 'include',
-    }),
+  listAllUsers: () => wrapEnvelope(adminApi.listAllUsers()),
 
-  listAuditLogs: () =>
-    apiRequest<{ data: AuditLogRecord[] }>('/admin/audit-logs', {
-      credentials: 'include',
-    }),
+  listAuditLogs: () => wrapEnvelope(adminApi.listAuditLogs()),
 };

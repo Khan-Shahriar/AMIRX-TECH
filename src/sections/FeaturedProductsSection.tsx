@@ -1,9 +1,26 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Layers } from 'lucide-react';
 import { BorderGlow } from '../components/BorderGlow';
+import { CmsErrorNotice, CmsProductCard } from '../components/CmsCards';
+import { useCmsResource } from '../hooks/useCmsResource';
+import { cmsApi } from '../lib/api/cmsApi';
+import type { CmsProduct } from '../lib/api/types';
+
+const EMPTY_PRODUCTS: CmsProduct[] = [];
 
 export const FeaturedProductsSection: React.FC = () => {
+  const loadProducts = useCallback(
+    (signal: AbortSignal) => cmsApi.listProducts({ signal }),
+    []
+  );
+  const {
+    data: products,
+    loading,
+    error,
+    reload,
+  } = useCmsResource<CmsProduct[]>(loadProducts, EMPTY_PRODUCTS);
+
   return (
     <section
       id="products"
@@ -21,36 +38,60 @@ export const FeaturedProductsSection: React.FC = () => {
             </h2>
             <p className="section-intro mt-4 text-base leading-relaxed sm:text-lg">
               Discover software designed to make everyday tasks easier,
-              improve productivity, and bring intelligent technology into daily life.
+              improve productivity, and bring intelligent technology into daily
+              life.
             </p>
           </div>
-
         </div>
 
-        {/* Friendly Empty State */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.55, ease: 'easeOut' }}
-          className="mx-auto mt-14 max-w-3xl"
-        >
-          <BorderGlow
-            borderRadius={32}
-            className="w-full"
-            contentClassName="p-10 text-center sm:p-14"
+        {error && (
+          <div className="mt-10">
+            <CmsErrorNotice message={error} onRetry={reload} />
+          </div>
+        )}
+
+        {loading ? (
+          <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2].map((idx) => (
+              <div
+                key={idx}
+                className="liquid-glass h-64 animate-pulse rounded-3xl p-7"
+              />
+            ))}
+          </div>
+        ) : products.length > 0 ? (
+          <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {products.map((product) => (
+              <CmsProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        ) : (
+          /* Friendly Empty State */
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.55, ease: 'easeOut' }}
+            className="mx-auto mt-14 max-w-3xl"
           >
-            <div className="liquid-glass-orb mx-auto flex h-16 w-16 items-center justify-center rounded-2xl text-blue-600">
-              <Layers className="h-7 w-7" />
-            </div>
-            <h3 className="mt-6 font-display text-2xl font-bold text-slate-900">
-              Our software catalogue is in preparation
-            </h3>
-            <p className="section-intro mx-auto mt-3 text-base leading-relaxed">
-              Product information will appear here when it is ready to share. No products are available to browse just yet.
-            </p>
-          </BorderGlow>
-        </motion.div>
+            <BorderGlow
+              borderRadius={32}
+              className="w-full"
+              contentClassName="p-10 text-center sm:p-14"
+            >
+              <div className="liquid-glass-orb mx-auto flex h-16 w-16 items-center justify-center rounded-2xl text-blue-600">
+                <Layers className="h-7 w-7" />
+              </div>
+              <h3 className="mt-6 font-display text-2xl font-bold text-slate-900">
+                Our software catalogue is in preparation
+              </h3>
+              <p className="section-intro mx-auto mt-3 text-base leading-relaxed">
+                Product information will appear here when it is ready to share.
+                No products are available to browse just yet.
+              </p>
+            </BorderGlow>
+          </motion.div>
+        )}
       </div>
     </section>
   );

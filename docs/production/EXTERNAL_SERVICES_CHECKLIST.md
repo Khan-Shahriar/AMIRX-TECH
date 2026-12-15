@@ -1,0 +1,9 @@
+# AMRIX Tech — External Services Readiness Checklist (G6)
+
+| Service | Implementation Status | Required Configuration | Blocker / Next Step |
+|---|---|---|---|
+| **Google OAuth** | **Implemented** (`auth.controller.ts`, `auth.service.ts`) | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BACKEND_URL`, `FRONTEND_URL` | Register Authorized Redirect URI `https://api.amrixtech.com/api/v1/auth/oauth/google/callback` and JS origin `https://www.amrixtech.com`; requires separate approval & credentials |
+| **Apple OAuth** | **Implemented** (JWKS RS256 + `form_post` in `auth.controller.ts` & `main.ts` formbody parser) | `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID` | Register Apple Services ID, Return URL `https://api.amrixtech.com/api/v1/auth/oauth/apple/callback` (`form_post`), and domain verification; requires Apple Developer account & separate approval |
+| **Transactional Email (Resend)** | **Implemented** (`backend/src/modules/notifications/email.service.ts`) | `EMAIL_API_KEY`, verified `EMAIL_FROM` (`no-reply@amrixtech.com`) | Verify sending domain SPF/DKIM in Resend and supply `EMAIL_API_KEY` (production throws if unset) |
+| **Private File Storage** | **Partially Implemented** (5-min HMAC signed token in `LicensingController`, `storageKey` column) | `STORAGE_ENDPOINT`, `STORAGE_BUCKET`, `STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY` | Backend R2/S3 upload & signed binary streaming adapter is not yet implemented (`LicensingController` currently returns signed tokens only) |
+| **Payments & Webhooks** | **Sandbox Only** (`CommerceController` raw-byte HMAC + `PAYMENT_MODE=sandbox` + `P2002` idempotency) | `PAYMENT_MODE=sandbox`, `PAYMENT_WEBHOOK_SECRET` | Live payment provider adapter (Stripe/Paddle/etc.) intentionally deferred; keep `PAYMENT_MODE=sandbox` until provider approval |

@@ -3,12 +3,14 @@
  * Only `VITE_*` variables are exposed to the client bundle.
  * Never place secrets, private keys, or server-only credentials here.
  */
+const metaEnv = (import.meta.env ?? {}) as Record<string, string | undefined>;
+
 export const env = {
   siteUrl:
-    (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/+$/, '') ||
+    metaEnv.VITE_SITE_URL?.replace(/\/+$/, '') ||
     'https://www.amrixtech.com',
   apiBaseUrl:
-    (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, '') ||
+    metaEnv.VITE_API_BASE_URL?.replace(/\/+$/, '') ||
     '',
 } as const;
 

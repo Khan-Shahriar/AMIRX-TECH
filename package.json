@@ -14,6 +14,7 @@
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
     "lint": "oxlint",
+    "test": "node ./backend/node_modules/tsx/dist/cli.mjs --test test/*.test.ts",
     "preview": "vite preview"
   },
   "dependencies": {

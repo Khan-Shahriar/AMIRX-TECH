@@ -12,6 +12,7 @@ export const APP_ROUTES = {
     services: '/services',
     products: '/products',
     insights: '/insights',
+    insightArticle: '/insights/:slug',
     contact: '/contact',
   },
   portal: {

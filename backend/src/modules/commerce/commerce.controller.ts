@@ -6,8 +6,11 @@ import {
   Headers,
   NotFoundException,
   Post,
+  type RawBodyRequest,
+  Req,
   UnauthorizedException,
 } from '@nestjs/common';
+import type { FastifyRequest } from 'fastify';
 import { ApiTags } from '@nestjs/swagger';
 import { IsArray, IsInt, IsString, Min, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
@@ -44,6 +47,8 @@ class SandboxWebhookDto {
   @IsString()
   status!: 'paid' | 'failed';
 }
+
+const WEBHOOK_MAX_CLOCK_SKEW_SECONDS = 300;
 
 @ApiTags('Commerce')
 @Controller('commerce')
@@ -117,17 +122,38 @@ export class CommerceController {
   }
 
   /**
-   * Idempotent webhook handler requiring HMAC-SHA256 signature.
+   * Idempotent webhook handler requiring HMAC-SHA256 signature over
+   * `${x-amrix-timestamp}.${rawBody}` (with ±300s replay window).
    * Never trusts frontend payment success claims.
    */
   @Public()
   @Post('payments/webhook')
   async handleWebhook(
     @Headers('x-amrix-signature') signature: string | undefined,
+    @Headers('x-amrix-timestamp') timestamp: string | undefined,
+    @Req() req: RawBodyRequest<FastifyRequest>,
     @Body() dto: SandboxWebhookDto
   ) {
+    const rawBody = req.rawBody;
+    if (!Buffer.isBuffer(rawBody) || rawBody.length === 0) {
+      throw new BadRequestException('Raw request body is required');
+    }
+
+    if (!timestamp || !/^\d+$/.test(timestamp)) {
+      throw new UnauthorizedException('Invalid webhook timestamp');
+    }
+    const parsedTimestamp = Number(timestamp);
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    if (
+      !Number.isSafeInteger(parsedTimestamp) ||
+      Math.abs(nowSeconds - parsedTimestamp) > WEBHOOK_MAX_CLOCK_SKEW_SECONDS
+    ) {
+      throw new UnauthorizedException('Stale webhook timestamp');
+    }
+
     const expected = createHmac('sha256', this.env.PAYMENT_WEBHOOK_SECRET)
-      .update(JSON.stringify(dto))
+      .update(`${timestamp}.`)
+      .update(rawBody)
       .digest('hex');
 
     if (
@@ -151,48 +177,64 @@ export class CommerceController {
     });
     if (!order) throw new NotFoundException('Order not found');
 
-    await this.prisma.$transaction(async (tx) => {
-      await tx.payment.create({
-        data: {
-          orderId: order.id,
-          provider: this.env.PAYMENT_MODE,
-          providerEventId: dto.eventId,
-          amountCents: order.totalCents,
-          currency: order.currency,
-          status: dto.status,
-        },
-      });
-
-      if (dto.status === 'paid') {
-        await tx.order.update({
-          where: { id: order.id },
-          data: { status: 'PAID' },
-        });
-        await tx.invoice.create({
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        await tx.payment.create({
           data: {
             orderId: order.id,
-            invoiceNumber: `INV-${Date.now()}-${order.id.slice(-4).toUpperCase()}`,
+            provider: this.env.PAYMENT_MODE,
+            providerEventId: dto.eventId,
             amountCents: order.totalCents,
             currency: order.currency,
+            status: dto.status,
           },
         });
-        for (const item of order.items) {
-          await tx.license.create({
+
+        if (dto.status === 'paid') {
+          await tx.order.update({
+            where: { id: order.id },
+            data: { status: 'PAID' },
+          });
+          await tx.invoice.create({
             data: {
-              customerId: order.customerId,
-              productId: item.productId,
-              licenseKey: `AMX-${generateRandomToken(8).toUpperCase()}`,
-              status: 'ACTIVE',
+              orderId: order.id,
+              invoiceNumber: `INV-${Date.now()}-${order.id.slice(-4).toUpperCase()}`,
+              amountCents: order.totalCents,
+              currency: order.currency,
             },
           });
+          for (const item of order.items) {
+            await tx.license.create({
+              data: {
+                customerId: order.customerId,
+                productId: item.productId,
+                licenseKey: `AMX-${generateRandomToken(8).toUpperCase()}`,
+                status: 'ACTIVE',
+              },
+            });
+          }
+        } else {
+          await tx.order.update({
+            where: { id: order.id },
+            data: { status: 'FAILED' },
+          });
         }
-      } else {
-        await tx.order.update({
-          where: { id: order.id },
-          data: { status: 'FAILED' },
+      });
+    } catch (err) {
+      if (
+        typeof err === 'object' &&
+        err !== null &&
+        (err as { code?: string }).code === 'P2002'
+      ) {
+        const duplicateEvent = await this.prisma.payment.findUnique({
+          where: { providerEventId: dto.eventId },
         });
+        if (duplicateEvent) {
+          return { deduplicated: true };
+        }
       }
-    });
+      throw err;
+    }
 
     return { processed: true };
   }

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadEnv } from '../src/config/env';
+import Fastify from 'fastify';
+import { loadEnv, resolveTrustProxy } from '../src/config/env';
 
 test('loadEnv rejects insecure dev secrets, localhost DB, and missing email key in production', () => {
   assert.throws(() =>
@@ -78,4 +79,46 @@ test('loadEnv rejects SKIP_DB_AUTH_CHECK=true in production', () => {
       SKIP_DB_AUTH_CHECK: 'true',
     })
   );
+});
+
+
+test('TRUST_PROXY_HOPS defaults to 0, accepts positive integers, and rejects invalid values', () => {
+  const defaulted = loadEnv({ NODE_ENV: 'development' });
+  assert.equal(defaulted.TRUST_PROXY_HOPS, 0);
+
+  const zero = loadEnv({ NODE_ENV: 'development', TRUST_PROXY_HOPS: '0' });
+  assert.equal(zero.TRUST_PROXY_HOPS, 0);
+
+  const twoHops = loadEnv({ NODE_ENV: 'development', TRUST_PROXY_HOPS: '2' });
+  assert.equal(twoHops.TRUST_PROXY_HOPS, 2);
+
+  for (const invalid of ['-1', '1.5', 'abc', 'true', '1px', '']) {
+    assert.throws(() =>
+      loadEnv({ NODE_ENV: 'development', TRUST_PROXY_HOPS: invalid })
+    );
+  }
+});
+
+test('Fastify trustProxy ignores spoofed X-Forwarded-For when 0 and respects configured hop count', async () => {
+  const untrusted = Fastify({ trustProxy: resolveTrustProxy(0) });
+  untrusted.get('/ip', async (req) => ({ ip: req.ip }));
+  const r1 = await untrusted.inject({
+    method: 'GET',
+    url: '/ip',
+    remoteAddress: '10.0.0.5',
+    headers: { 'x-forwarded-for': '203.0.113.50' },
+  });
+  assert.equal(r1.json().ip, '10.0.0.5');
+  await untrusted.close();
+
+  const trusted1 = Fastify({ trustProxy: resolveTrustProxy(1) });
+  trusted1.get('/ip', async (req) => ({ ip: req.ip }));
+  const r2 = await trusted1.inject({
+    method: 'GET',
+    url: '/ip',
+    remoteAddress: '10.0.0.5',
+    headers: { 'x-forwarded-for': '198.51.100.7, 203.0.113.50' },
+  });
+  assert.equal(r2.json().ip, '203.0.113.50');
+  await trusted1.close();
 });

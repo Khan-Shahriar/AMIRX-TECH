@@ -10,6 +10,16 @@ const envSchema = z
       .enum(['development', 'test', 'production'])
       .default('development'),
     PORT: z.coerce.number().int().positive().default(4000),
+    TRUST_PROXY_HOPS: z.preprocess((v) => {
+      if (v === undefined) return 0;
+      if (typeof v === 'number') return v;
+      if (typeof v === 'string') {
+        const trimmed = v.trim();
+        if (!/^\d+$/.test(trimmed)) return NaN;
+        return Number(trimmed);
+      }
+      return NaN;
+    }, z.number().int().min(0)),
     FRONTEND_URL: z.string().default('http://localhost:5173'),
     BACKEND_URL: z.string().default('http://localhost:4000'),
     CORS_ORIGIN: z
@@ -131,4 +141,16 @@ export type AppEnv = z.infer<typeof envSchema>;
 
 export function loadEnv(source: Record<string, string | undefined> = process.env): AppEnv {
   return envSchema.parse(source);
+}
+
+/**
+ * Converts a non-negative proxy hop count into a Fastify 5 `trustProxy` setting.
+ * Returns `false` when disabled (0), or a hop-bounded `TrustProxyFunction`
+ * so `trustProxy: true` is never enabled unconditionally.
+ */
+export function resolveTrustProxy(
+  hops: number
+): false | ((address: string, hop: number) => boolean) {
+  if (hops <= 0) return false;
+  return (_address: string, hop: number) => hop < hops;
 }

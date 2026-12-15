@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowUpRight,
@@ -11,6 +11,14 @@ import {
 } from 'lucide-react';
 import { SERVICES_SHOWCASE, type ServiceShowcaseItem } from '../data/homepage';
 import { BorderGlow } from '../components/BorderGlow';
+import { CmsErrorNotice } from '../components/CmsCards';
+import { useCmsResource } from '../hooks/useCmsResource';
+import { cmsApi } from '../lib/api/cmsApi';
+import {
+  clearCmsCache,
+  loadSharedCms,
+  mapCmsServicesToPresentation,
+} from '../lib/cmsHelpers';
 
 interface ServicesShowcaseSectionProps {
   onExploreService: (service: ServiceShowcaseItem) => void;
@@ -28,9 +36,23 @@ const SERVICE_ICONS: Record<string, React.ReactNode> = {
 export const ServicesShowcaseSection: React.FC<ServicesShowcaseSectionProps> = ({
   onExploreService,
 }) => {
-  const featured = SERVICES_SHOWCASE.find((s) => s.layoutRole === 'featured');
-  const compacts = SERVICES_SHOWCASE.filter((s) => s.layoutRole === 'compact');
-  const wide = SERVICES_SHOWCASE.find((s) => s.layoutRole === 'wide');
+  const loadServices = useCallback(
+    async (signal: AbortSignal) =>
+      mapCmsServicesToPresentation(
+        await loadSharedCms('services', () => cmsApi.listServices({ signal }))
+      ),
+    []
+  );
+  const {
+    data: services,
+    loading,
+    error,
+    reload,
+  } = useCmsResource<ServiceShowcaseItem[]>(loadServices, SERVICES_SHOWCASE);
+
+  const featured = services.find((s) => s.layoutRole === 'featured');
+  const compacts = services.filter((s) => s.layoutRole === 'compact');
+  const wide = services.find((s) => s.layoutRole === 'wide');
 
   const renderCard = (
     service: ServiceShowcaseItem,
@@ -136,22 +158,49 @@ export const ServicesShowcaseSection: React.FC<ServicesShowcaseSectionProps> = (
           </p>
         </div>
 
-        {/* Asymmetric Editorial Composition: 1 Large Featured + 4 Smaller + 1 Medium-Wide = 6 Cards */}
-        <div className="mt-12 grid grid-cols-1 gap-5 lg:grid-cols-12">
-          {/* Large Featured Card */}
-          {featured &&
-            renderCard(featured, 'lg:col-span-6 lg:row-span-2', 0.05)}
-
-          {/* Four Smaller Cards */}
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:col-span-6">
-            {compacts.map((service, idx) =>
-              renderCard(service, '', 0.1 + idx * 0.06)
-            )}
+        {error && (
+          <div className="mt-8">
+            <CmsErrorNotice
+              message={error}
+              onRetry={() => {
+                clearCmsCache('services');
+                reload();
+              }}
+            />
           </div>
+        )}
 
-          {/* Medium-Wide Card */}
-          {wide && renderCard(wide, 'lg:col-span-12', 0.3)}
-        </div>
+        {loading ? (
+          <div className="mt-12 grid grid-cols-1 gap-5 lg:grid-cols-12">
+            <div className="liquid-glass h-64 animate-pulse rounded-3xl lg:col-span-6" />
+            <div className="liquid-glass h-64 animate-pulse rounded-3xl lg:col-span-6" />
+          </div>
+        ) : services.length === 0 ? (
+          <div className="mt-12">
+            <BorderGlow borderRadius={28} contentClassName="p-10 text-center">
+              <p className="text-sm text-slate-600">
+                No published services are currently available.
+              </p>
+            </BorderGlow>
+          </div>
+        ) : (
+          /* Asymmetric Editorial Composition: 1 Large Featured + 4 Smaller + 1 Medium-Wide = 6 Cards */
+          <div className="mt-12 grid grid-cols-1 gap-5 lg:grid-cols-12">
+            {/* Large Featured Card */}
+            {featured &&
+              renderCard(featured, 'lg:col-span-6 lg:row-span-2', 0.05)}
+
+            {/* Four Smaller Cards */}
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:col-span-6">
+              {compacts.map((service, idx) =>
+                renderCard(service, '', 0.1 + idx * 0.06)
+              )}
+            </div>
+
+            {/* Medium-Wide Card */}
+            {wide && renderCard(wide, 'lg:col-span-12', 0.3)}
+          </div>
+        )}
       </div>
     </section>
   );

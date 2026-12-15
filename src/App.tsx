@@ -42,6 +42,9 @@ const ProductsPage = lazy(() =>
 const InsightsPage = lazy(() =>
   import('./pages/PublicPages').then((m) => ({ default: m.InsightsPage }))
 );
+const InsightArticlePage = lazy(() =>
+  import('./pages/PublicPages').then((m) => ({ default: m.InsightArticlePage }))
+);
 const ContactPage = lazy(() =>
   import('./pages/PublicPages').then((m) => ({ default: m.ContactPage }))
 );
@@ -198,6 +201,7 @@ export function App() {
               <Route path="/services" element={<ServicesPage />} />
               <Route path="/products" element={<ProductsPage />} />
               <Route path="/insights" element={<InsightsPage />} />
+              <Route path="/insights/:slug" element={<InsightArticlePage />} />
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/faqs" element={<FaqsPage />} />
               <Route path="/privacy" element={<LegalPage kind="privacy" />} />

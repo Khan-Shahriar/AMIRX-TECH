@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -10,8 +10,21 @@ import {
   Sparkles,
   Workflow,
 } from 'lucide-react';
-import { DIVISIONS, type DivisionId } from '../data/homepage';
+import { type DivisionId } from '../data/homepage';
 import { BorderGlow } from '../components/BorderGlow';
+import { CmsErrorNotice } from '../components/CmsCards';
+import { useCmsResource } from '../hooks/useCmsResource';
+import { cmsApi } from '../lib/api/cmsApi';
+import {
+  clearCmsCache,
+  loadSharedCms,
+  mapCmsDivisionsToPresentation,
+  STATIC_CMS_DIVISIONS,
+  type DivisionPresentation,
+} from '../lib/cmsHelpers';
+
+const STATIC_DIVISIONS_PRESENTATION =
+  mapCmsDivisionsToPresentation(STATIC_CMS_DIVISIONS);
 
 interface DivisionsEcosystemSectionProps {
   selectedDivisionId: DivisionId | null;
@@ -85,9 +98,25 @@ export const DivisionsEcosystemSection: React.FC<
   const reducedMotion = usePrefersReducedMotion();
   const isLit = reducedMotion || litOnScroll;
 
+  const loadDivisions = useCallback(
+    async (signal: AbortSignal) =>
+      mapCmsDivisionsToPresentation(
+        await loadSharedCms('divisions', () => cmsApi.listDivisions({ signal }))
+      ),
+    []
+  );
+  const {
+    data: divisions,
+    error,
+    reload,
+  } = useCmsResource<DivisionPresentation[]>(
+    loadDivisions,
+    STATIC_DIVISIONS_PRESENTATION
+  );
+
   const activeDivision =
     selectedDivisionId !== null
-      ? DIVISIONS.find((d) => d.id === selectedDivisionId) ?? null
+      ? divisions.find((d) => d.id === selectedDivisionId) ?? null
       : null;
 
   // Only one node & wire highlighted at a time (hover/focus takes precedence, else selected)
@@ -240,6 +269,27 @@ export const DivisionsEcosystemSection: React.FC<
           </p>
         </div>
 
+        {error && (
+          <div className="mt-10">
+            <CmsErrorNotice
+              message={error}
+              onRetry={() => {
+                clearCmsCache('divisions');
+                reload();
+              }}
+            />
+          </div>
+        )}
+
+        {divisions.length === 0 ? (
+          <div className="mx-auto mt-14 max-w-2xl">
+            <BorderGlow borderRadius={32} contentClassName="p-10 text-center">
+              <p className="text-sm text-slate-600">
+                No divisions are currently published.
+              </p>
+            </BorderGlow>
+          </div>
+        ) : (
         <div className="mt-14 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
           {/* Asymmetric Floating Ecosystem Canvas (Desktop & Tablet) */}
           <div className="hidden md:block lg:col-span-7">
@@ -270,7 +320,7 @@ export const DivisionsEcosystemSection: React.FC<
                   </filter>
 
                   {/* Per-wire draw-in mask (copy of wire path: white, width 45, round caps, pathLength 1) */}
-                  {DIVISIONS.map((div, idx) => {
+                  {divisions.map((div, idx) => {
                     const pos = NODE_POSITIONS[div.id];
                     const mx = (cx + pos.lineEnd.x) / 2;
                     const my = (cy + pos.lineEnd.y) / 2 - 16;
@@ -306,7 +356,7 @@ export const DivisionsEcosystemSection: React.FC<
                     {/* Hub occlusion */}
                     <circle cx={cx} cy={cy} r="34" fill="#000000" />
                     {/* Node occlusions */}
-                    {DIVISIONS.map((div) => {
+                    {divisions.map((div) => {
                       const mc = NODE_POSITIONS[div.id].maskCenter;
                       return (
                         <circle
@@ -322,7 +372,7 @@ export const DivisionsEcosystemSection: React.FC<
                 </defs>
 
                 <g mask="url(#ecoNodeOcclusionMask)">
-                  {DIVISIONS.map((div, idx) => {
+                  {divisions.map((div, idx) => {
                     const pos = NODE_POSITIONS[div.id];
                     const isHighlighted = highlightedId === div.id;
                     const mx = (cx + pos.lineEnd.x) / 2;
@@ -435,7 +485,7 @@ export const DivisionsEcosystemSection: React.FC<
               </div>
 
               {/* Five Asymmetric Floating Division Nodes */}
-              {DIVISIONS.map((div, idx) => {
+              {divisions.map((div, idx) => {
                 const pos = NODE_POSITIONS[div.id];
                 const isSelected = selectedDivisionId === div.id;
                 const isHighlighted = highlightedId === div.id;
@@ -503,7 +553,7 @@ export const DivisionsEcosystemSection: React.FC<
 
           {/* Mobile Tap Selector */}
           <div className="flex flex-wrap gap-2 md:hidden" role="tablist" aria-label="AMRIX Tech Divisions">
-            {DIVISIONS.map((div) => {
+            {divisions.map((div) => {
               const isSelected = selectedDivisionId === div.id;
               return (
                 <button
@@ -576,8 +626,8 @@ export const DivisionsEcosystemSection: React.FC<
                       Division overview
                     </span>
                     <span className="text-xs text-slate-500">
-                      {DIVISIONS.findIndex((d) => d.id === activeDivision.id) + 1} /{' '}
-                      {DIVISIONS.length}
+                      {divisions.findIndex((d) => d.id === activeDivision.id) + 1} /{' '}
+                      {divisions.length}
                     </span>
                   </div>
                   </BorderGlow>
@@ -606,6 +656,7 @@ export const DivisionsEcosystemSection: React.FC<
             </AnimatePresence>
           </div>
         </div>
+        )}
       </div>
     </section>
   );

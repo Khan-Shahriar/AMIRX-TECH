@@ -219,21 +219,40 @@ test('CommerceController verifies webhook HMAC signature and deduplicates duplic
 
   const controller = new CommerceController(mockPrisma as never);
   const payload = { eventId: 'evt-1', orderId: 'ord-1', status: 'paid' as const };
+  const rawBody = Buffer.from(JSON.stringify(payload), 'utf8');
+  const timestamp = String(Math.floor(Date.now() / 1000));
   const validSig = createHmac('sha256', env.PAYMENT_WEBHOOK_SECRET)
-    .update(JSON.stringify(payload))
+    .update(`${timestamp}.`)
+    .update(rawBody)
     .digest('hex');
 
   // Invalid signature rejected
   await assert.rejects(
-    () => controller.handleWebhook('0'.repeat(validSig.length), payload),
+    () =>
+      controller.handleWebhook(
+        '0'.repeat(validSig.length),
+        timestamp,
+        { rawBody } as never,
+        payload
+      ),
     UnauthorizedException
   );
 
   // First valid webhook processed
-  const first = await controller.handleWebhook(validSig, payload);
+  const first = await controller.handleWebhook(
+    validSig,
+    timestamp,
+    { rawBody } as never,
+    payload
+  );
   assert.deepEqual(first, { processed: true });
 
   // Duplicate event deduplicated
-  const second = await controller.handleWebhook(validSig, payload);
+  const second = await controller.handleWebhook(
+    validSig,
+    timestamp,
+    { rawBody } as never,
+    payload
+  );
   assert.deepEqual(second, { deduplicated: true });
 });

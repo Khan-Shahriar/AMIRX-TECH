@@ -9,6 +9,7 @@ import {
   HttpException,
   HttpStatus,
   Injectable,
+  Optional,
   Param,
   Patch,
   Post,
@@ -34,19 +35,77 @@ import { AuthService } from './auth.service';
 
 const OAUTH_STATE_COOKIE = 'amrix_oauth_state';
 
+export const AUTH_RATE_LIMIT_MAX_BUCKETS = 10_000;
+const OVERFLOW_BUCKET_KEY = '__overflow__';
+
 @Injectable()
 export class AuthRateLimitGuard implements CanActivate {
   private readonly buckets = new Map<string, { count: number; resetAt: number }>();
   private readonly maxRequests = 12;
   private readonly windowMs = 60_000;
+  private readonly maxBuckets: number;
+
+  constructor(@Optional() maxBuckets = AUTH_RATE_LIMIT_MAX_BUCKETS) {
+    this.maxBuckets = Math.max(2, maxBuckets);
+  }
+
+  getBucketCount(): number {
+    return this.buckets.size;
+  }
+
+  private normalizePath(
+    req: FastifyRequest & { routeOptions?: { url?: string } }
+  ): string {
+    if (req.routeOptions?.url) {
+      return req.routeOptions.url;
+    }
+    const rawUrl = req.url ?? '/';
+    const qIdx = rawUrl.indexOf('?');
+    return qIdx === -1 ? rawUrl : rawUrl.slice(0, qIdx);
+  }
+
+  private pruneExpired(now: number): void {
+    for (const [k, v] of this.buckets) {
+      if (v.resetAt <= now) {
+        this.buckets.delete(k);
+      }
+    }
+  }
 
   canActivate(context: ExecutionContext): boolean {
-    const req = context.switchToHttp().getRequest<FastifyRequest>();
-    const key = `${req.ip}:${req.url}`;
+    const req = context
+      .switchToHttp()
+      .getRequest<FastifyRequest & { routeOptions?: { url?: string } }>();
+    const normalizedPath = this.normalizePath(req);
+    const rawKey = `${req.ip ?? 'unknown'}:${normalizedPath}`;
     const now = Date.now();
-    const entry = this.buckets.get(key);
 
-    if (!entry || entry.resetAt <= now) {
+    let key = rawKey;
+    let entry = this.buckets.get(key);
+
+    if (entry && entry.resetAt <= now) {
+      this.buckets.delete(key);
+      entry = undefined;
+    }
+
+    if (!entry) {
+      if (this.buckets.size >= this.maxBuckets - 1) {
+        this.pruneExpired(now);
+      }
+      if (this.buckets.size >= this.maxBuckets - 1) {
+        // Capacity exhausted with active non-expired buckets: route overflow
+        // into a shared bounded bucket so active buckets are never evicted
+        // and rate limiting is never silently disabled.
+        key = OVERFLOW_BUCKET_KEY;
+        entry = this.buckets.get(key);
+        if (entry && entry.resetAt <= now) {
+          this.buckets.delete(key);
+          entry = undefined;
+        }
+      }
+    }
+
+    if (!entry) {
       this.buckets.set(key, { count: 1, resetAt: now + this.windowMs });
       return true;
     }
@@ -258,7 +317,7 @@ export class AuthController {
       { ip: req.ip, userAgent: req.headers['user-agent'] }
     );
     this.setAuthCookies(reply, result.accessToken, result.refreshToken);
-    return reply.redirect(`${this.env.FRONTEND_URL}/portal`);
+    return reply.redirect(`${this.env.FRONTEND_URL}/portal`, 302);
   }
 
   @Public()
@@ -287,6 +346,6 @@ export class AuthController {
       { ip: req.ip, userAgent: req.headers['user-agent'] }
     );
     this.setAuthCookies(reply, result.accessToken, result.refreshToken);
-    return reply.redirect(`${this.env.FRONTEND_URL}/portal`);
+    return reply.redirect(`${this.env.FRONTEND_URL}/portal`, 302);
   }
 }

@@ -1,18 +1,19 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { PrismaService } from '../../prisma/prisma.service';
+import { Public } from '../rbac/rbac.decorators';
 
 @ApiTags('Health')
 @Controller('health')
 export class HealthController {
   constructor(private readonly prisma: PrismaService) {}
 
+  @Public()
   @Get()
   getHealth() {
     return {
       status: 'ok',
       service: 'amrix-tech-backend',
-      timestamp: new Date().toISOString(),
     };
   }
 
