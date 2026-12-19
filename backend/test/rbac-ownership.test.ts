@@ -132,15 +132,18 @@ test('ProjectsController enforces customer ownership and PM assignment restricti
 });
 
 test('Inquiries, Support, and Licensing enforce customer ownership', async () => {
+  const inquiryPrisma = {
+    quotation: {
+      findUnique: async () => ({
+        id: 'q1',
+        status: 'SENT',
+        inquiry: { userId: 'cust-1' },
+      }),
+    },
+    $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(inquiryPrisma),
+  };
   const inquiries = new InquiriesController(
-    {
-      quotation: {
-        findUnique: async () => ({
-          id: 'q1',
-          inquiry: { userId: 'cust-1' },
-        }),
-      },
-    } as never,
+    inquiryPrisma as never,
     { log: async () => {} } as never
   );
   await assert.rejects(

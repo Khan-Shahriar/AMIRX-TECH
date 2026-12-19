@@ -1,17 +1,20 @@
 import {
   Body,
+  ConflictException,
   Controller,
   ForbiddenException,
   Get,
   NotFoundException,
   Param,
   Post,
+  Query,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { IsEmail, IsInt, IsOptional, IsString, Min, MinLength } from 'class-validator';
+import { PaginationQueryDto, resolvePagination } from '../../common/dto/pagination.dto';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../rbac/audit.service';
-import { CurrentUser, Public, Roles } from '../rbac/rbac.decorators';
+import { CurrentUser, Public, RequirePermissions, Roles } from '../rbac/rbac.decorators';
 import type { AuthenticatedUser } from '../rbac/rbac.types';
 
 class CreateInquiryDto {
@@ -71,24 +74,35 @@ export class InquiriesController {
   }
 
   @Get('mine')
-  listOwnInquiries(@CurrentUser() user: AuthenticatedUser) {
+  listOwnInquiries(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query() query?: PaginationQueryDto
+  ) {
+    const { skip, take } = resolvePagination(query);
     return this.prisma.inquiry.findMany({
       where: { userId: user.id },
       include: { quotations: true },
       orderBy: { createdAt: 'desc' },
+      skip,
+      take,
     });
   }
 
   @Roles('project-manager', 'administrator')
+  @RequirePermissions('projects:manage:assigned')
   @Get()
-  listAllInquiries() {
+  listAllInquiries(@Query() query?: PaginationQueryDto) {
+    const { skip, take } = resolvePagination(query);
     return this.prisma.inquiry.findMany({
       include: { quotations: true },
       orderBy: { createdAt: 'desc' },
+      skip,
+      take,
     });
   }
 
   @Roles('project-manager', 'administrator')
+  @RequirePermissions('projects:manage:assigned')
   @Post(':id/quotations')
   async createQuotation(
     @CurrentUser() actor: AuthenticatedUser,
@@ -125,20 +139,32 @@ export class InquiriesController {
     @CurrentUser() user: AuthenticatedUser,
     @Param('quotationId') quotationId: string
   ) {
-    const quotation = await this.prisma.quotation.findUnique({
-      where: { id: quotationId },
-      include: { inquiry: true },
-    });
-    if (!quotation) throw new NotFoundException('Quotation not found');
-    if (quotation.inquiry.userId !== user.id) {
-      throw new ForbiddenException('You can only accept your own quotations');
-    }
-
     return this.prisma.$transaction(async (tx) => {
-      await tx.quotation.update({
+      const quotation = await tx.quotation.findUnique({
         where: { id: quotationId },
+        include: { inquiry: true },
+      });
+      if (!quotation) throw new NotFoundException('Quotation not found');
+      if (quotation.inquiry.userId !== user.id) {
+        throw new ForbiddenException('You can only accept your own quotations');
+      }
+      if (quotation.status !== 'SENT') {
+        throw new ConflictException(
+          `Quotation cannot be accepted in status ${quotation.status}`
+        );
+      }
+      if (quotation.validUntil && quotation.validUntil < new Date()) {
+        throw new ConflictException('Quotation has expired');
+      }
+
+      const claimed = await tx.quotation.updateMany({
+        where: { id: quotationId, status: 'SENT' },
         data: { status: 'ACCEPTED' },
       });
+      if (claimed.count !== 1) {
+        throw new ConflictException('Quotation has already been processed');
+      }
+
       await tx.inquiry.update({
         where: { id: quotation.inquiryId },
         data: { status: 'ACCEPTED' },

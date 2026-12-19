@@ -7,18 +7,21 @@ import {
   Param,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { ProjectStatus } from '@prisma/client';
+import { IsEnum, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { PaginationQueryDto, resolvePagination } from '../../common/dto/pagination.dto';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../rbac/audit.service';
-import { CurrentUser, Roles } from '../rbac/rbac.decorators';
+import { CurrentUser, RequirePermissions, Roles } from '../rbac/rbac.decorators';
 import type { AuthenticatedUser } from '../rbac/rbac.types';
 
 class UpdateProjectDto {
   @IsOptional()
-  @IsString()
-  status?: 'DISCOVERY' | 'PLANNING' | 'IN_PROGRESS' | 'TESTING' | 'LAUNCHED' | 'ON_HOLD';
+  @IsEnum(ProjectStatus)
+  status?: ProjectStatus;
 
   @IsOptional()
   @IsInt()
@@ -63,12 +66,19 @@ export class ProjectsController {
     );
   }
 
+  @RequirePermissions('projects:read:own')
   @Get('mine')
-  listCustomerProjects(@CurrentUser() user: AuthenticatedUser) {
+  listCustomerProjects(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query() query?: PaginationQueryDto
+  ) {
+    const { skip, take } = resolvePagination(query);
     return this.prisma.project.findMany({
       where: { customerId: user.id },
       include: { milestones: true, updates: true, documents: true },
       orderBy: { updatedAt: 'desc' },
+      skip,
+      take,
     });
   }
 
@@ -93,16 +103,24 @@ export class ProjectsController {
   }
 
   @Roles('project-manager', 'administrator')
+  @RequirePermissions('projects:manage:assigned')
   @Get()
-  listManagedOrAllProjects(@CurrentUser() user: AuthenticatedUser) {
+  listManagedOrAllProjects(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query() query?: PaginationQueryDto
+  ) {
+    const { skip, take } = resolvePagination(query);
     return this.prisma.project.findMany({
       where: this.isAdmin(user) ? undefined : { managerId: user.id },
       include: { milestones: true },
       orderBy: { updatedAt: 'desc' },
+      skip,
+      take,
     });
   }
 
   @Roles('project-manager', 'administrator')
+  @RequirePermissions('projects:manage:assigned')
   @Patch(':id')
   async updateProject(
     @CurrentUser() actor: AuthenticatedUser,
@@ -127,6 +145,7 @@ export class ProjectsController {
   }
 
   @Roles('project-manager', 'administrator')
+  @RequirePermissions('projects:manage:assigned')
   @Post(':id/updates')
   async addUpdate(
     @CurrentUser() actor: AuthenticatedUser,

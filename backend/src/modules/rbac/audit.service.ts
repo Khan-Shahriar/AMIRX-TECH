@@ -1,9 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 
 @Injectable()
 export class AuditService {
+  private readonly logger = new Logger(AuditService.name);
+
   constructor(private readonly prisma: PrismaService) {}
 
   async log(params: {
@@ -23,8 +25,13 @@ export class AuditService {
           metadata: params.metadata,
         },
       });
-    } catch {
-      // Do not fail primary operations if audit logging encounters a transient DB error
+    } catch (err) {
+      // Do not fail primary operations if audit logging encounters a transient DB error,
+      // but emit a warning without exposing sensitive metadata payloads.
+      const reason = err instanceof Error ? err.message : 'unknown error';
+      this.logger.warn(
+        `Audit log write failed for action=${params.action} targetType=${params.targetType}: ${reason}`
+      );
     }
   }
 }

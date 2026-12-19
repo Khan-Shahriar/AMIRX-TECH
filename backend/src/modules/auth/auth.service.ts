@@ -137,7 +137,7 @@ export class AuthService {
     };
 
     const rawRefreshToken = generateRandomToken(32);
-    await this.prisma.session.create({
+    const session = await this.prisma.session.create({
       data: {
         userId: user.id,
         tokenHash: sha256(rawRefreshToken),
@@ -156,6 +156,7 @@ export class AuthService {
         fullName: authUser.fullName,
         roles: authUser.roles,
         permissions: authUser.permissions,
+        sid: session.id,
       },
       this.env.AUTH_JWT_SECRET,
       { expiresIn: this.env.AUTH_ACCESS_TTL_SECONDS }
@@ -233,10 +234,14 @@ export class AuthService {
     return this.issueSessionTokens(consumedSession.userId, meta);
   }
 
-  async logout(rawRefreshToken: string | undefined) {
+  async logout(rawRefreshToken: string | undefined, sessionId?: string) {
     if (rawRefreshToken) {
       await this.prisma.session.deleteMany({
         where: { tokenHash: sha256(rawRefreshToken) },
+      });
+    } else if (sessionId) {
+      await this.prisma.session.deleteMany({
+        where: { id: sessionId },
       });
     }
     return { loggedOut: true };
@@ -277,31 +282,46 @@ export class AuthService {
     });
   }
 
+  /**
+   * Atomically consumes a single-use email verification token inside a transaction
+   * to prevent TOCTOU race conditions under concurrent requests.
+   */
   async verifyEmail(dto: VerifyEmailDto) {
     const tokenHash = sha256(dto.token);
-    const record = await this.prisma.verificationToken.findUnique({
-      where: { tokenHash },
-    });
+    const now = new Date();
 
-    if (
-      !record ||
-      record.purpose !== 'EMAIL_VERIFY' ||
-      record.usedAt ||
-      record.expiresAt < new Date()
-    ) {
-      throw new BadRequestException('Invalid or expired verification token');
-    }
+    await this.prisma.$transaction(async (tx) => {
+      const record = await tx.verificationToken.findUnique({
+        where: { tokenHash },
+      });
 
-    await this.prisma.$transaction([
-      this.prisma.verificationToken.update({
-        where: { id: record.id },
-        data: { usedAt: new Date() },
-      }),
-      this.prisma.user.update({
+      if (
+        !record ||
+        record.purpose !== 'EMAIL_VERIFY' ||
+        record.usedAt ||
+        record.expiresAt <= now
+      ) {
+        throw new BadRequestException('Invalid or expired verification token');
+      }
+
+      const claimed = await tx.verificationToken.updateMany({
+        where: {
+          id: record.id,
+          purpose: 'EMAIL_VERIFY',
+          usedAt: null,
+          expiresAt: { gt: now },
+        },
+        data: { usedAt: now },
+      });
+      if (claimed.count !== 1) {
+        throw new BadRequestException('Invalid or expired verification token');
+      }
+
+      await tx.user.update({
         where: { email: record.email },
         data: { emailVerified: true, status: 'ACTIVE' },
-      }),
-    ]);
+      });
+    });
 
     return { verified: true };
   }
@@ -328,29 +348,41 @@ export class AuthService {
   }
 
   /**
-   * Resets the password and revokes ALL existing sessions for the user.
+   * Atomically consumes a single-use password reset token, updates the password,
+   * and revokes ALL existing sessions for the user.
    */
   async resetPassword(dto: ResetPasswordDto) {
     const tokenHash = sha256(dto.token);
-    const record = await this.prisma.verificationToken.findUnique({
-      where: { tokenHash },
-    });
-
-    if (
-      !record ||
-      record.purpose !== 'PASSWORD_RESET' ||
-      record.usedAt ||
-      record.expiresAt < new Date()
-    ) {
-      throw new BadRequestException('Invalid or expired reset token');
-    }
-
     const passwordHash = await hashPassword(dto.newPassword);
+    const now = new Date();
+
     await this.prisma.$transaction(async (tx) => {
-      await tx.verificationToken.update({
-        where: { id: record.id },
-        data: { usedAt: new Date() },
+      const record = await tx.verificationToken.findUnique({
+        where: { tokenHash },
       });
+
+      if (
+        !record ||
+        record.purpose !== 'PASSWORD_RESET' ||
+        record.usedAt ||
+        record.expiresAt <= now
+      ) {
+        throw new BadRequestException('Invalid or expired reset token');
+      }
+
+      const claimed = await tx.verificationToken.updateMany({
+        where: {
+          id: record.id,
+          purpose: 'PASSWORD_RESET',
+          usedAt: null,
+          expiresAt: { gt: now },
+        },
+        data: { usedAt: now },
+      });
+      if (claimed.count !== 1) {
+        throw new BadRequestException('Invalid or expired reset token');
+      }
+
       const updatedUser = await tx.user.update({
         where: { email: record.email },
         data: { passwordHash },
@@ -464,7 +496,16 @@ export class AuthService {
       avatarUrl: profile.picture,
     });
 
-    return this.issueSessionTokens(user.id, meta);
+    const issued = await this.issueSessionTokens(user.id, meta);
+
+    await this.audit.log({
+      actorId: user.id,
+      action: 'AUTH_OAUTH_GOOGLE_LOGIN',
+      targetType: 'User',
+      targetId: user.id,
+    });
+
+    return issued;
   }
 
   getAppleAuthUrl(state: string, rawNonce: string): string {
@@ -514,6 +555,14 @@ export class AuthService {
       );
     }
 
+    const isEmailVerified =
+      claims.email_verified === true || claims.email_verified === 'true';
+    if (!isEmailVerified) {
+      throw new UnauthorizedException(
+        'Apple account email must be verified'
+      );
+    }
+
     const email = claims.email!;
     const user = await this.upsertOAuthUser({
       provider: 'APPLE',
@@ -522,7 +571,16 @@ export class AuthService {
       fullName: email.split('@')[0],
     });
 
-    return this.issueSessionTokens(user.id, meta);
+    const issued = await this.issueSessionTokens(user.id, meta);
+
+    await this.audit.log({
+      actorId: user.id,
+      action: 'AUTH_OAUTH_APPLE_LOGIN',
+      targetType: 'User',
+      targetId: user.id,
+    });
+
+    return issued;
   }
 
   /**

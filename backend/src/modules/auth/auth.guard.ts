@@ -25,6 +25,7 @@ interface JwtPayload {
   fullName: string;
   roles: RoleSlug[];
   permissions: string[];
+  sid?: string;
 }
 
 @Injectable()
@@ -67,38 +68,74 @@ export class AuthRbacGuard implements CanActivate {
           process.env.SKIP_DB_AUTH_CHECK === 'true';
 
         if (this.prisma && !skipDbAuthCheck) {
-          const dbUser = await this.prisma.user.findUnique({
-            where: { id: decoded.sub },
-            include: {
-              profile: true,
-              roles: {
-                include: {
-                  role: {
-                    include: { permissions: { include: { permission: true } } },
-                  },
-                },
-              },
-            },
-          });
-
-          if (!dbUser || dbUser.status !== 'ACTIVE' || !dbUser.emailVerified) {
+          if (this.env.NODE_ENV === 'production' && !decoded.sid) {
             if (!isPublic) {
-              throw new UnauthorizedException('Account is inactive or suspended');
+              throw new UnauthorizedException('Invalid or expired session token');
             }
           } else {
-            req.user = {
-              id: dbUser.id,
-              email: dbUser.email,
-              fullName: dbUser.profile?.fullName ?? dbUser.email,
-              roles: dbUser.roles.map((r) => r.role.slug as RoleSlug),
-              permissions: Array.from(
-                new Set(
-                  dbUser.roles.flatMap((r) =>
-                    r.role.permissions.map((p) => p.permission.key)
+            const dbUser = await this.prisma.user.findUnique({
+              where: { id: decoded.sub },
+              include: {
+                profile: true,
+                roles: {
+                  include: {
+                    role: {
+                      include: { permissions: { include: { permission: true } } },
+                    },
+                  },
+                },
+                ...(decoded.sid
+                  ? {
+                      sessions: {
+                        where: {
+                          id: decoded.sid,
+                          expiresAt: { gt: new Date() },
+                        },
+                        select: { id: true },
+                        take: 1,
+                      },
+                    }
+                  : {}),
+              },
+            });
+
+            const sessionActive =
+              !decoded.sid ||
+              (Array.isArray(
+                (dbUser as { sessions?: { id: string }[] } | null)?.sessions
+              ) &&
+                ((dbUser as { sessions?: { id: string }[] }).sessions?.length ??
+                  0) > 0);
+
+            if (
+              !dbUser ||
+              dbUser.status !== 'ACTIVE' ||
+              !dbUser.emailVerified ||
+              !sessionActive
+            ) {
+              if (!isPublic) {
+                throw new UnauthorizedException(
+                  !sessionActive
+                    ? 'Session has been revoked or expired'
+                    : 'Account is inactive or suspended'
+                );
+              }
+            } else {
+              req.user = {
+                id: dbUser.id,
+                email: dbUser.email,
+                fullName: dbUser.profile?.fullName ?? dbUser.email,
+                roles: dbUser.roles.map((r) => r.role.slug as RoleSlug),
+                permissions: Array.from(
+                  new Set(
+                    dbUser.roles.flatMap((r) =>
+                      r.role.permissions.map((p) => p.permission.key)
+                    )
                   )
-                )
-              ),
-            };
+                ),
+                ...(decoded.sid ? { sessionId: decoded.sid } : {}),
+              };
+            }
           }
         } else {
           req.user = {
@@ -107,6 +144,7 @@ export class AuthRbacGuard implements CanActivate {
             fullName: decoded.fullName,
             roles: decoded.roles ?? [],
             permissions: decoded.permissions ?? [],
+            ...(decoded.sid ? { sessionId: decoded.sid } : {}),
           };
         }
       } catch (err) {

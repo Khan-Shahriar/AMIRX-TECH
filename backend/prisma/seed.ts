@@ -1,5 +1,5 @@
 import { PrismaClient } from '@prisma/client';
-import { hashPassword } from '../src/modules/auth/password.util';
+import { bootstrapInitialSuperAdmin } from '../src/modules/auth/bootstrap-super-admin';
 
 const prisma = new PrismaClient();
 
@@ -196,35 +196,13 @@ async function main() {
     });
   }
 
-  // Optional secure initial Super Admin provisioning via environment variables
-  const adminEmail = process.env.INITIAL_ADMIN_EMAIL?.trim().toLowerCase();
-  const adminPassword = process.env.INITIAL_ADMIN_PASSWORD;
-  if (adminEmail && adminPassword && adminPassword.length >= 12) {
-    const superRole = await prisma.role.findUnique({
-      where: { slug: 'super-administrator' },
-    });
-    const passwordHash = await hashPassword(adminPassword);
-    const adminUser = await prisma.user.upsert({
-      where: { email: adminEmail },
-      update: { emailVerified: true, status: 'ACTIVE' },
-      create: {
-        email: adminEmail,
-        emailVerified: true,
-        status: 'ACTIVE',
-        passwordHash,
-        profile: { create: { fullName: 'AMRIX Owner' } },
-        authAccounts: {
-          create: { provider: 'EMAIL', providerAccountId: adminEmail },
-        },
-      },
-    });
-    if (superRole) {
-      await prisma.userRole.upsert({
-        where: { userId_roleId: { userId: adminUser.id, roleId: superRole.id } },
-        update: {},
-        create: { userId: adminUser.id, roleId: superRole.id },
-      });
-    }
+  // Optional one-time initial Super Admin provisioning via environment variables.
+  // Never promotes existing accounts and skips automatically if an active super-admin exists.
+  const bootstrapResult = await bootstrapInitialSuperAdmin(prisma, process.env);
+  if (bootstrapResult.created) {
+    console.log('Initial super-administrator account created. Remove INITIAL_ADMIN_* env vars immediately.');
+  } else if (bootstrapResult.reason === 'already_exists') {
+    console.log('Initial super-administrator bootstrap skipped: an active super-administrator already exists.');
   }
 }
 

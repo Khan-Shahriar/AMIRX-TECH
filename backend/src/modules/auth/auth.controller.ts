@@ -21,7 +21,7 @@ import {
 import { ApiTags } from '@nestjs/swagger';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { loadEnv } from '../../config/env';
-import { CurrentUser, Public } from '../rbac/rbac.decorators';
+import { CurrentUser, Public, RequirePermissions } from '../rbac/rbac.decorators';
 import type { AuthenticatedUser } from '../rbac/rbac.types';
 import {
   ForgotPasswordDto,
@@ -153,12 +153,16 @@ export class AuthController {
 
   private setOAuthCookie(
     reply: FastifyReply,
-    payload: { state: string; nonce?: string }
+    payload: { state: string; nonce?: string },
+    crossSitePost = false
   ) {
+    const isProd = this.env.NODE_ENV === 'production';
     void reply.setCookie(OAUTH_STATE_COOKIE, JSON.stringify(payload), {
       httpOnly: true,
-      sameSite: 'lax',
-      secure: this.env.NODE_ENV === 'production',
+      // Apple Sign In uses cross-site response_mode=form_post, which requires
+      // SameSite=None; Secure in production browsers.
+      sameSite: crossSitePost && isProd ? 'none' : 'lax',
+      secure: isProd || (crossSitePost && isProd),
       path: '/api/v1/auth/oauth',
       maxAge: 300,
     });
@@ -220,11 +224,12 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @Post('logout')
   async logout(
+    @CurrentUser() user: AuthenticatedUser | undefined,
     @Req() req: FastifyRequest & { cookies?: Record<string, string | undefined> },
     @Res({ passthrough: true }) reply: FastifyReply
   ) {
     const rawRefresh = req.cookies?.[this.env.AUTH_REFRESH_COOKIE_NAME];
-    await this.auth.logout(rawRefresh);
+    await this.auth.logout(rawRefresh, user?.sessionId);
     void reply.clearCookie(this.env.AUTH_COOKIE_NAME, { path: '/' });
     void reply.clearCookie(this.env.AUTH_REFRESH_COOKIE_NAME, {
       path: '/api/v1/auth',
@@ -237,6 +242,7 @@ export class AuthController {
     return { user };
   }
 
+  @RequirePermissions('profile:manage:own')
   @Patch('profile')
   updateProfile(
     @CurrentUser() user: AuthenticatedUser,
@@ -245,11 +251,13 @@ export class AuthController {
     return this.auth.updateProfile(user.id, dto);
   }
 
+  @RequirePermissions('profile:manage:own')
   @Get('sessions')
   listSessions(@CurrentUser() user: AuthenticatedUser) {
     return this.auth.listSessions(user.id);
   }
 
+  @RequirePermissions('profile:manage:own')
   @Delete('sessions/:id')
   revokeSession(
     @CurrentUser() user: AuthenticatedUser,
@@ -324,7 +332,7 @@ export class AuthController {
   @Get('oauth/apple')
   appleRedirect(@Res() reply: FastifyReply) {
     const { state, nonce } = this.auth.createOAuthStatePair();
-    this.setOAuthCookie(reply, { state, nonce });
+    this.setOAuthCookie(reply, { state, nonce }, true);
     return reply.redirect(this.auth.getAppleAuthUrl(state, nonce));
   }
 
@@ -337,7 +345,12 @@ export class AuthController {
     @Res() reply: FastifyReply
   ) {
     const saved = this.readOAuthCookie(req);
-    void reply.clearCookie(OAUTH_STATE_COOKIE, { path: '/api/v1/auth/oauth' });
+    const isProd = this.env.NODE_ENV === 'production';
+    void reply.clearCookie(OAUTH_STATE_COOKIE, {
+      path: '/api/v1/auth/oauth',
+      sameSite: isProd ? 'none' : 'lax',
+      secure: isProd,
+    });
     const result = await this.auth.handleAppleCallback(
       idToken,
       state,

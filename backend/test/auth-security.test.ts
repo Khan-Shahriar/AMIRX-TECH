@@ -99,6 +99,7 @@ test('AuthService enforces OAuth state, prevents unsafe auto-linking, and requir
         expiresAt: new Date(Date.now() + 60_000),
       }),
       update: async () => ({}),
+      updateMany: async () => ({ count: 1 }),
     },
     session: {
       deleteMany: async () => {

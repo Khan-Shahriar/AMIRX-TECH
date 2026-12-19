@@ -1,9 +1,11 @@
-import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { IsInt, IsOptional, IsString, Min } from 'class-validator';
+import { PublishStatus } from '@prisma/client';
+import { IsEnum, IsInt, IsOptional, IsString, Min } from 'class-validator';
+import { PaginationQueryDto, resolvePagination } from '../../common/dto/pagination.dto';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../rbac/audit.service';
-import { CurrentUser, Public, Roles } from '../rbac/rbac.decorators';
+import { CurrentUser, Public, RequirePermissions, Roles } from '../rbac/rbac.decorators';
 import type { AuthenticatedUser } from '../rbac/rbac.types';
 
 class CreateArticleDto {
@@ -23,8 +25,8 @@ class CreateArticleDto {
   body!: string;
 
   @IsOptional()
-  @IsString()
-  status?: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+  @IsEnum(PublishStatus)
+  status?: PublishStatus;
 }
 
 class CreateProductDto {
@@ -59,48 +61,64 @@ export class CmsController {
   @Public()
   @Get('divisions')
   listDivisions() {
-    return this.prisma.division.findMany({ orderBy: { sortOrder: 'asc' } });
+    return this.prisma.division.findMany({
+      orderBy: { sortOrder: 'asc' },
+      take: 50,
+    });
   }
 
   @Public()
   @Get('services')
-  listServices() {
+  listServices(@Query() query?: PaginationQueryDto) {
+    const { skip, take } = resolvePagination(query);
     return this.prisma.service.findMany({
       where: { status: 'PUBLISHED' },
       include: { division: true },
       orderBy: { sortOrder: 'asc' },
+      skip,
+      take,
     });
   }
 
   @Public()
   @Get('products')
-  listPublicProducts() {
+  listPublicProducts(@Query() query?: PaginationQueryDto) {
+    const { skip, take } = resolvePagination(query);
     return this.prisma.product.findMany({
       where: { status: 'PUBLISHED' },
       include: { division: true, plans: true },
       orderBy: { createdAt: 'desc' },
+      skip,
+      take,
     });
   }
 
   @Public()
   @Get('articles')
-  listPublicArticles() {
+  listPublicArticles(@Query() query?: PaginationQueryDto) {
+    const { skip, take } = resolvePagination(query);
     return this.prisma.article.findMany({
       where: { status: 'PUBLISHED' },
       orderBy: { publishedAt: 'desc' },
+      skip,
+      take,
     });
   }
 
   @Public()
   @Get('faqs')
-  listFaqs() {
+  listFaqs(@Query() query?: PaginationQueryDto) {
+    const { skip, take } = resolvePagination(query);
     return this.prisma.faq.findMany({
       where: { status: 'PUBLISHED' },
       orderBy: { sortOrder: 'asc' },
+      skip,
+      take,
     });
   }
 
   @Roles('content-manager', 'administrator')
+  @RequirePermissions('cms:manage')
   @Post('articles')
   async createArticle(
     @CurrentUser() actor: AuthenticatedUser,
@@ -128,6 +146,7 @@ export class CmsController {
   }
 
   @Roles('content-manager', 'administrator')
+  @RequirePermissions('cms:manage')
   @Patch('articles/:id/publish')
   async publishArticle(
     @CurrentUser() actor: AuthenticatedUser,
@@ -147,6 +166,7 @@ export class CmsController {
   }
 
   @Roles('administrator')
+  @RequirePermissions('products:manage')
   @Post('products')
   async createProduct(
     @CurrentUser() actor: AuthenticatedUser,

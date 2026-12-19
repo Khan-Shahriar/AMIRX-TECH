@@ -7,11 +7,14 @@ import {
   Param,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { IsOptional, IsString, MinLength } from 'class-validator';
+import { TicketPriority, TicketStatus } from '@prisma/client';
+import { IsEnum, IsOptional, IsString, MinLength } from 'class-validator';
+import { PaginationQueryDto, resolvePagination } from '../../common/dto/pagination.dto';
 import { PrismaService } from '../../prisma/prisma.service';
-import { CurrentUser, Roles } from '../rbac/rbac.decorators';
+import { CurrentUser, RequirePermissions, Roles } from '../rbac/rbac.decorators';
 import type { AuthenticatedUser } from '../rbac/rbac.types';
 
 class CreateTicketDto {
@@ -23,8 +26,8 @@ class CreateTicketDto {
   category!: string;
 
   @IsOptional()
-  @IsString()
-  priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+  @IsEnum(TicketPriority)
+  priority?: TicketPriority;
 
   @IsString()
   @MinLength(5)
@@ -38,8 +41,8 @@ class ReplyTicketDto {
 }
 
 class UpdateTicketStatusDto {
-  @IsString()
-  status!: 'OPEN' | 'IN_PROGRESS' | 'WAITING_CUSTOMER' | 'RESOLVED' | 'CLOSED';
+  @IsEnum(TicketStatus)
+  status!: TicketStatus;
 }
 
 @ApiTags('Support')
@@ -48,11 +51,17 @@ export class SupportController {
   constructor(private readonly prisma: PrismaService) {}
 
   @Get('mine')
-  listOwnTickets(@CurrentUser() user: AuthenticatedUser) {
+  listOwnTickets(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query() query?: PaginationQueryDto
+  ) {
+    const { skip, take } = resolvePagination(query);
     return this.prisma.supportTicket.findMany({
       where: { customerId: user.id },
       include: { messages: { orderBy: { createdAt: 'asc' } } },
       orderBy: { updatedAt: 'desc' },
+      skip,
+      take,
     });
   }
 
@@ -101,15 +110,20 @@ export class SupportController {
   }
 
   @Roles('support-staff', 'administrator')
+  @RequirePermissions('support:manage:tickets')
   @Get()
-  listAllTickets() {
+  listAllTickets(@Query() query?: PaginationQueryDto) {
+    const { skip, take } = resolvePagination(query);
     return this.prisma.supportTicket.findMany({
       include: { messages: true },
       orderBy: { updatedAt: 'desc' },
+      skip,
+      take,
     });
   }
 
   @Roles('support-staff', 'administrator')
+  @RequirePermissions('support:manage:tickets')
   @Patch(':id/status')
   updateStatus(@Param('id') id: string, @Body() dto: UpdateTicketStatusDto) {
     return this.prisma.supportTicket.update({

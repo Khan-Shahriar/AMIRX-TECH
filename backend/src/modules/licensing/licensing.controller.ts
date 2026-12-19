@@ -8,14 +8,16 @@ import {
   Param,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { IsString } from 'class-validator';
 import { createHmac } from 'node:crypto';
+import { PaginationQueryDto, resolvePagination } from '../../common/dto/pagination.dto';
 import { loadEnv } from '../../config/env';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../rbac/audit.service';
-import { CurrentUser, Roles } from '../rbac/rbac.decorators';
+import { CurrentUser, RequirePermissions, Roles } from '../rbac/rbac.decorators';
 import type { AuthenticatedUser } from '../rbac/rbac.types';
 
 class ActivateLicenseDto {
@@ -57,13 +59,20 @@ export class LicensingController {
   ) {}
 
   @Get('mine')
-  listOwnLicenses(@CurrentUser() user: AuthenticatedUser) {
+  listOwnLicenses(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query() query?: PaginationQueryDto
+  ) {
+    const { skip, take } = resolvePagination(query);
     return this.prisma.license.findMany({
       where: { customerId: user.id },
       include: {
         product: { include: { releases: { where: { isRevoked: false } } } },
         activations: true,
       },
+      orderBy: { createdAt: 'desc' },
+      skip,
+      take,
     });
   }
 
@@ -125,6 +134,7 @@ export class LicensingController {
         customerId: user.id,
         productId: release.productId,
         status: 'ACTIVE',
+        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
       },
     });
     if (!license) {
@@ -147,6 +157,7 @@ export class LicensingController {
   }
 
   @Roles('administrator')
+  @RequirePermissions('releases:manage')
   @Post('releases')
   async createRelease(
     @CurrentUser() actor: AuthenticatedUser,
@@ -163,6 +174,7 @@ export class LicensingController {
   }
 
   @Roles('administrator')
+  @RequirePermissions('releases:manage')
   @Patch('releases/:id/revoke')
   async revokeRelease(
     @CurrentUser() actor: AuthenticatedUser,

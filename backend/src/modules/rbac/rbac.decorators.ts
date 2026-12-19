@@ -7,6 +7,7 @@ import type { FastifyRequest } from 'fastify';
 import {
   type AuthenticatedUser,
   IS_PUBLIC_KEY,
+  type PermissionKey,
   PERMISSIONS_KEY,
   ROLES_KEY,
   type RoleSlug,
@@ -14,7 +15,7 @@ import {
 
 export const Public = () => SetMetadata(IS_PUBLIC_KEY, true);
 export const Roles = (...roles: RoleSlug[]) => SetMetadata(ROLES_KEY, roles);
-export const RequirePermissions = (...permissions: string[]) =>
+export const RequirePermissions = (...permissions: PermissionKey[]) =>
   SetMetadata(PERMISSIONS_KEY, permissions);
 
 export const CurrentUser = createParamDecorator(

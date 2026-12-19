@@ -1,5 +1,6 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import type { FastifyReply } from 'fastify';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Public } from '../rbac/rbac.decorators';
 
@@ -18,13 +19,14 @@ export class HealthController {
   }
 
   @Get('ready')
-  async getReadiness() {
+  async getReadiness(@Res({ passthrough: true }) reply: FastifyReply) {
     let database = 'disconnected';
     try {
       await this.prisma.$queryRaw`SELECT 1`;
       database = 'connected';
     } catch {
       database = 'unavailable';
+      void reply.status(HttpStatus.SERVICE_UNAVAILABLE);
     }
 
     return {
